@@ -42,12 +42,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: game-build
-          path: src/last-call-brawl.html
+          path: src/booty-bumpin-brawl.html
 
       - name: Publish index.html
         if: github.event_name != 'pull_request'
         run: |
-          cp src/last-call-brawl.html index.html
+          cp src/booty-bumpin-brawl.html index.html
           N=$(cat src/buildnum.txt)
           if [ -f CHANGELOG.md ]; then sed -i "/^## [0-9]/s/(build ?)/(build $N)/g" CHANGELOG.md; fi
           git config user.name "github-actions[bot]"

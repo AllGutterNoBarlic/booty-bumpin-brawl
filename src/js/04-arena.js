@@ -1,6 +1,6 @@
 // 04-arena.js: "is this spot on the table?" checks, glass railings, small helpers (esc, shade, toast)
 function floaterAt(x,y){if(!S||!S.fl)return null;for(const f of S.fl)if(!f.flip&&hyp(x-f.x,y-f.y)<f.r)return f;return null}
-function onArena(x,y,st){st=st||S;const m=MAPS[st.map]||MAPS.round;const l=toLocal(x,y,st);return m.solids.some(q=>inShape(q,l[0],l[1]))&&!m.holes.some(h=>inShape(h,l[0],l[1]))}
+function onArena(x,y,st){st=st||S;const m=MAPS[st.map]||MAPS.round;const l=toLocal(x,y,st);if(m.slices&&st.gone&&hyp(l[0],l[1])>m.core&&st.gone[sliceAt(l[0],l[1],m)]<0)return false;return m.solids.some(q=>inShape(q,l[0],l[1]))&&!m.holes.some(h=>inShape(h,l[0],l[1]))&&!(st.dents&&st.dents.length&&inDent(l[0],l[1],st))}
 function clearAt(x,y,d,st){if(!onArena(x,y,st))return false;for(let i=0;i<8;i++){const a=i/8*TAU;if(!onArena(x+Math.cos(a)*d,y+Math.sin(a)*d,st))return false}return true}
 function onLocal(m,lx,ly){return m.solids.some(q=>inShape(q,lx,ly))&&!m.holes.some(h=>inShape(h,lx,ly))}
 function boundaryPts(q,isHole){const P=[],step=64;
@@ -22,7 +22,7 @@ function segDist(px,py,r){const abx=r.bx-r.ax,aby=r.by-r.ay,l2=abx*abx+aby*aby||
 function railHit(p){for(const r of S.rails){if(r.hp<=0)continue;const [d0,qx,qy]=segDist(p.x,p.y,r),rr=p.r+7;if(d0>=rr)continue;let dx=p.x-qx,dy=p.y-qy,d=d0;if(d<.01){dx=CX-p.x;dy=CY-p.y;d=hyp(dx,dy)||1}
   const nx=dx/d,ny=dy/d;p.x=qx+nx*rr;p.y=qy+ny*rr;const vn=p.vx*nx+p.vy*ny;if(vn<0){const imp=-vn;p.vx-=1.5*vn*nx;p.vy-=1.5*vn*ny;
    if(imp>400||(p.stun>0&&imp>230)){const h=dmgRail(r,1);p.dash=0;ev('glass',{x:qx|0,y:qy|0,hp:h})}else if(imp>160)ev('bump',{x:qx|0,y:qy|0})}}}
-function isCont(){return S.settings.mode==='happy'||S.settings.mode==='koth'}
+function isCont(){return !!CONT[S.settings.mode]}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
  if(amt<0){r*=1+amt;g*=1+amt;b*=1+amt}else{r+=(255-r)*amt;g+=(255-g)*amt;b+=(255-b)*amt}

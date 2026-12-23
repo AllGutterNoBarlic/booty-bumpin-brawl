@@ -2,7 +2,7 @@
 // ============================================================ NETWORK
 const NET={mode:null,peer:null,conns:new Map(),hostConn:null,myId:null,bc:null,lastIn:'',inT:0};
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
-const PID=c=>'lastcallbrawl-v1-'+c.toUpperCase();
+const PID=c=>'bootybumpinbrawl-v1-'+c.toUpperCase();
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],sdpSemantics:'unified-plan'};
@@ -22,15 +22,15 @@ function mqtt(URLS,onMsg,onUp,onDown){const te=new TextEncoder(),td=new TextDeco
    buf=buf.slice(i+v)}}
  function go(){if(dead)return;const url=URLS[idx%URLS.length];try{ws=new WebSocket(url,['mqtt'])}catch(e){idx++;setTimeout(go,500);return}ws.binaryType='arraybuffer';
   const to=setTimeout(()=>{if(!up){try{ws.close()}catch(e){}}},5000);
-  ws.onopen=()=>{send(pkt(0x10,[str('MQTT'),new Uint8Array([4,2,0,30]),str('lcb'+Math.random().toString(36).slice(2,12))]));clearInterval(ping);ping=setInterval(()=>send(new Uint8Array([0xC0,0])),20000)};
+  ws.onopen=()=>{send(pkt(0x10,[str('MQTT'),new Uint8Array([4,2,0,30]),str('bty'+Math.random().toString(36).slice(2,12))]));clearInterval(ping);ping=setInterval(()=>send(new Uint8Array([0xC0,0])),20000)};
   ws.onmessage=e=>{const d=new Uint8Array(e.data),n=new Uint8Array(buf.length+d.length);n.set(buf);n.set(d,buf.length);buf=n;parse()};
   ws.onclose=()=>{clearTimeout(to);clearInterval(ping);const was=up;up=false;buf=new Uint8Array(0);if(dead)return;if(was){fails=0;onDown&&onDown()}else{idx++;fails++}setTimeout(go,was?300:Math.min(8000,400*Math.pow(1.6,Math.max(0,fails-URLS.length))))};ws.onerror=()=>{}}
  go();
  return {sub(t){subs.push(t);if(up)send(subPkt(t))},pub(t,s){if(up)send(pkt(0x30,[str(t),te.encode(s)]))},pubR(t,s){if(up)send(pkt(0x31,[str(t),te.encode(s)]))},get up(){return up},close(){dead=true;clearInterval(ping);try{ws&&ws.close()}catch(e){}}}}
-const RT=c=>'lcb1/'+c+'/';
+const RT=c=>'booty1/'+c+'/';
 const FORCE_RELAY=QS.has('forcerelay');
 function relayHost(code){if(NET.mqs)return;NET.mqs=RELAYS.map(u=>{const mq=mqtt([u],(topic,txt)=>onRelay(mq,txt,topic));mq.sub(RT(code)+'h');mq.sub(LOBQ);return mq})}
-const LOBQ='lcb1/rooms/q',LOBA='lcb1/rooms/a';
+const LOBQ='booty1/rooms/q',LOBA='booty1/rooms/a';
 function roomInfo(){const h=S.players.find(p=>p.id==='host');return JSON.stringify({c:S.code,n:h?h.name:'?',p:S.players.length,m:S.settings.mode,mp:S.settings.map,ph:S.phase,v:PROTO})}
 function announce(){if(NET.mode!=='host'||!S||!S.settings.pub||!NET.mqs||S.code==='SOLO')return;const j=roomInfo();for(const mq of NET.mqs)mq.pub(LOBA,j)}
 setInterval(announce,4000);

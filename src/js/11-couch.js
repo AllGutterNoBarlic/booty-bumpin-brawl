@@ -12,7 +12,7 @@ function couchJoin(gi){if(!couchOk())return;let k=1;while(LOC.has(k))k++;if(k>3)
  SFX.pop&&SFX.pop();toast('🎮 P'+(k+1)+' joined: '+g.name+' (SELECT to leave)',3)}
 function couchLeave(k){const g=LOC.get(k);if(!g)return;LOC.delete(k);for(const i in PADS)if(PADS[i]===k)delete PADS[i];if(NET.mode==='host'&&S)S.players=S.players.filter(p=>p.id!==guestId(k));else if(NET.hostConn)try{NET.hostConn.send({t:'ll',k})}catch(e){}toast('🎮 P'+(k+1)+' left',2)}
 function couchReset(){LOC.clear();for(const i in PADS)if(PADS[i]!=='p1')delete PADS[i]}
-function hostGuest(owner,k,m){if(!S||S.hub)return;const id=owner+'~'+k;if(P(id))return;if(S.players.length>=6)return;const p=newPlayer(id,String(m.name||'Guest').slice(0,24),uniqueColor(m.color|0),clamp(m.hat|0,0,HATS.length-1),false);p.guest=1;p.owner=owner;p.team=balTeam();placeRandom(p);if(S.phase!=='lobby'){p.alive=false;p.fall=0;if(S.phase==='play'&&isCont())p.respawn=1}S.players.push(p);ev('emote',{id:p.id,em:2})}
+function hostGuest(owner,k,m){if(!S||S.hub)return;const id=owner+'~'+k;if(P(id))return;if(S.players.length>=6)return;const p=newPlayer(id,String(m.name||'Guest').slice(0,24),uniqueColor(m.color|0),clamp(m.hat|0,0,HATS.length-1),false);p.guest=1;p.owner=owner;p.bt=ri(0,3);p.team=balTeam();placeRandom(p);if(S.phase!=='lobby'){p.alive=false;p.fall=0;if(S.phase==='play'&&isCont())p.respawn=1}S.players.push(p);ev('emote',{id:p.id,em:2})}
 const padPrev2={};
 function couchPads(dt){const pads=navigator.getGamepads?navigator.getGamepads():[];const seen=new Set();
  for(const gp of pads){if(!gp)continue;const i=gp.index;seen.add(i);const st=gp.buttons[9]&&gp.buttons[9].pressed,sel=gp.buttons[8]&&gp.buttons[8].pressed,stE=st&&!padPrev2[i+'s'],selE=sel&&!padPrev2[i+'b'];padPrev2[i+'s']=st;padPrev2[i+'b']=sel;

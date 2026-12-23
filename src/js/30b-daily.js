@@ -1,10 +1,10 @@
 // 30b-daily.js: daily challenges. Three per day, the same for everyone (picked from the date). Progress comes from finished
-// online matches (recordStats calls dailyProgress; practice vs bots doesn't count). Rewards are XP. Saved under lcb_daily.
-const DAILY_POOL=[['play','Play {n} matches',[2,3]],['win','Win {n} matches',[1,2]],['rounds','Win {n} rounds',[3,5]],['kos','Knock {n} players into the beer',[6,10]],['hits','Land {n} bumps',[15,25]],['parries','Parry {n} times',[3,6]],['glassed','Glass {n} players with a thrown drink',[2,4]]];
+// online matches (recordStats calls dailyProgress; practice vs bots doesn't count). Rewards are XP. Saved under booty_daily.
+const DAILY_POOL=[['play','Play {n} matches',[2,3]],['win','Win {n} matches',[1,2]],['rounds','Win {n} rounds',[3,5]],['kos','Knock {n} players into the punch',[6,10]],['hits','Land {n} bumps',[15,25]],['parries','Clench {n} bumps',[3,6]],['glassed','Glass {n} players with a thrown drink',[2,4]],['quakes','Drop {n} Booty Quakes',[3,6]]];
 const DAILY_XP=40,DAILY_BONUS=100;
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dailyList(key){let s=7;for(const ch of key)s=(s*31+ch.charCodeAt(0))>>>0;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;r();const pool=DAILY_POOL.slice(),out=[];
- for(let i=0;i<3;i++){const c=pool.splice(Math.floor(r()*pool.length),1)[0],n=c[2][Math.floor(r()*c[2].length)];let t=c[1].replace('{n}',n);if(n===1)t=t.replace('matches','match').replace('rounds','round').replace('players','player').replace('times','time');out.push({k:c[0],n,t})}return out}
+ for(let i=0;i<3;i++){const c=pool.splice(Math.floor(r()*pool.length),1)[0],n=c[2][Math.floor(r()*c[2].length)];let t=c[1].replace('{n}',n);if(n===1)t=t.replace('matches','match').replace('rounds','round').replace('players','player').replace('Quakes','Quake');out.push({k:c[0],n,t})}return out}
 function dailyState(){const key=dayKey();let st=store.get('daily',null);if(!st||st.d!==key)st={d:key,p:{},done:{}};return st}
 function dailyProgress(delta){const st=dailyState(),L=dailyList(st.d);let xp=0;const msgs=[];for(const k in delta)st.p[k]=(st.p[k]||0)+(delta[k]||0);
  L.forEach((c,i)=>{if(!st.done[i]&&(st.p[c.k]||0)>=c.n){st.done[i]=1;xp+=DAILY_XP;msgs.push(c.t)}});

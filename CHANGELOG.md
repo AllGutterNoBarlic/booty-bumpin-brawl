@@ -7,7 +7,22 @@ Newest first. Every change adds an entry. Format:
 - plain-language bullet a player would understand
 ```
 
-Write `(build ?)` exactly as shown. When the change lands on `main`, the GitHub Action replaces it with the real build number.
+Everything below build 1 is from Belly Bumpin' Brawl, before the fork.
+
+## 2026-12-23 · asked by Curt (build 1)
+- New game: **Booty Bumpin' Brawl**. New name, look and colours, and everyone now floats in fruit punch. Its rooms, saves and levels are separate from Belly Bumpin' Brawl
+- Everyone has a real booty. It jiggles, squashes and bounces, and you turn around and hit butt first
+- **Cake:** hits you give or take fill your booty, and it grows to more than double size. Full booty plus a full charge is a **Booty Quake**: leap, land, shove everyone near you and leave a butt-shaped hole in the table
+- **Dominoes:** a launched player knocks over whoever they fly into, and you get the credit
+- Bumps are bouncier: attackers spring back off a hit, and bigger booties shove harder
+- Parry is now called a **clench**
+- Three new modes: **Booty Ball** (giant peach football), **Cake Heist** (hold the golden cake) and **Big Booty Boss** (one giant, everyone wants to be it)
+- Four new maps: The Big Peach, Layer Cake (slices get served), Bouncy House and The Pitch
+- Eight new chaos rules: The Big Sit, Loose Goose, Balloon Booties, Jelly Booties, Cake Day, Full Moon, Silent But Deadly and Booty Magnet. Silly rules come up more often
+- Runaway kegs are now giant toilet rolls, and they actually show up with 4 or more players
+- Knocked-out players bob in the punch butt up, legs kicking
+- 14 trunks to wear, 10 new hats, 3 new power-ups and 6 new achievements
+- A live bot brawl plays silently behind the title screen
 
 ## 2026-11-28 · asked by Zander (build 83)
 - Smoother frame rate, most of all on high-res screens and slower laptops: the dark edge around the screen is now drawn once instead of every frame. It looks exactly the same

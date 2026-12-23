@@ -1,56 +1,14 @@
-# Belly Bumpin' Brawl: notes for Claude
+# Booty Bumpin' Brawl: notes for Claude
 
-Two friends build this game together, and **neither uses git by hand**. They talk to Claude in the Claude Code app, and Claude does all the git and GitHub work. This file is the shared memory between their sessions, so follow it every time.
+A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, look, saves (`booty_*`), rooms (`booty1/...`) and network version.
 
-Live game: https://zanderjensen7.github.io/belly-bumpin-brawl/ (GitHub Pages, served from the root of `main`).
+## Working on it
 
-**Nobody reviews PRs by hand.** The two of them judge changes by playing the live game. So Claude carries every change all the way to `main` without waiting for a human approval.
-
-## "What's changed since my last session?"
-
-When someone asks this, or something like "what did my friend do?":
-1. Sync (`git pull`).
-2. Find the newest `CHANGELOG.md` entry asked by that person. Everything above it is new to them.
-3. Cross-check with `git log` since that person's last change, for anything missing from the changelog.
-4. Reply with a short plain-language summary grouped by who asked. Give the current build number, which shows bottom-right in the game. Mention anything half-finished, such as open PRs or open issues.
-
-**The two people:**
-- **Zander** (GitHub `ZanderJensen7`, owns the repo)
-- **Curt** (GitHub `AllGutterNoBarlic`)
-
-If you don't know which of them you're talking to, ask once at the start of the session ("Zander or Curt?"). Use exactly that name on changelog entries ("asked by Zander" or "asked by Curt"). Their GitHub logins also show who authored past commits and PRs.
-
-## The workflow (do this every session)
-
-1. **Sync first.** Before reading or changing code, run `git fetch origin && git checkout main && git pull`. Working from an old copy is how conflicts happen.
-2. **See what the other person is doing.** Look at the open pull requests and the open GitHub Issues. The issues are the shared to-do list. If the task overlaps with someone's open PR, say so before starting.
-3. **Branch.** Create a branch named `<who>/<short-topic>` (for example `zander/seesaw-tweak` or `curt/new-hat`). Ask who you're working with if you don't know.
-4. **Keep changes small.** Make one feature or fix per branch. Small PRs merge cleanly, and big ones collide.
-5. **Edit only the game source in `src/`:** `src/js/*.js`, `src/page.html`, `src/style.css` (plus `src/build.js` if needed). See "Which file holds what" below.
-   - **Never edit or commit `index.html` or `src/buildnum.txt`.** The GitHub Action builds and publishes them.
-   - `src/last-call-brawl.html` is local build output and is gitignored.
-6. **Check it builds:** run `node src/build.js && node src/check.js`. If the user wants to see it, open `src/last-call-brawl.html?local` in a browser and take a screenshot.
-7. **Add a `CHANGELOG.md` entry** at the top in the same branch. Include today's date, who asked, `(build ?)`, and plain bullets a player would understand. This is required for every change.
-8. **Open a PR** into `main`.
-   - Give it a plain-English title and a short description of what changed.
-   - Add `Closes #N` if it finishes an issue.
-   - The PR check builds the game, makes sure it parses, and attaches the built file as a downloadable artifact named `game-build`.
-9. **Merge it yourself once the check is green.** Don't wait for a human review.
-   - Rebase on the latest `main` first if `main` moved, then squash merge.
-   - If the check fails, fix it. Don't merge a red PR.
-   - Within about 2 minutes the Action bumps the build number, fills it into the changelog, rebuilds `index.html` and publishes it.
-   - Tell the user which build to look for. It shows bottom-right in the game as "build N". Hard refresh with Ctrl+Shift+R.
-10. **Tiny fixes** (a typo, a one-line number tweak) may go straight to `main` instead. Sync right before pushing, include the changelog entry, and never commit `index.html`.
-
-**Conflicts:**
-- Before opening a PR and before merging, rebase on the latest `main`.
-- If both people changed the same lines, keep both intents when they're compatible. Otherwise ask the user which version wins.
-- Never force-push `main`.
-
-**Leaving notes for the other person:**
-- Use GitHub Issues: make a new issue or comment on an existing one.
-- Put lasting rules in this file in the same PR as the change that needs them.
-- Don't keep important notes anywhere else. The other person's Claude can't see your session.
+- **It only lives on this computer.** There is no GitHub repo. The `belly-local` remote points at the local Belly checkout and pushing to it is switched off. Don't publish or push anywhere unless Curt asks for it.
+- Work on the `booty` branch. Edit only `src/`, then run `node src/build.js && node src/check.js` and copy `src/booty-bumpin-brawl.html` to `index.html`, which is what gets double-clicked to play.
+- Bump `src/buildnum.txt` and add a `CHANGELOG.md` entry for every change. No Action does it here. `.github/workflows/build.yml` is left over for the day this gets a repo.
+- **Automated tests must be silent.** The announcer uses the Windows voice, which ignores the browser's mute flag: stub `speechSynthesis` before the page loads.
+- Don't add new sound effects without someone listening to them first.
 
 ## How the code is laid out
 
@@ -70,7 +28,7 @@ If you don't know which of them you're talking to, ask once at the start of the 
 | `02-rules.js` | bot names, mutators `MUTS`, maps `MAPS`, modes `MODES`, perks `PERKS`, teams, shape maths |
 | `03-deep-end.js` | the secret Deep End puzzle levels, the giant coaster's lane (`floatLane`) |
 | `04-arena.js` | "is this spot on the table" checks (`onArena`), glass railings, `esc`, `shade`, `toast` |
-| `05-settings.js` | `store` (localStorage `lcb_*`), your profile `me`, volume settings |
+| `05-settings.js` | `store` (localStorage `booty_*`), your profile `me`, volume settings |
 | `05b-options.js` | player options: screen shake, flashes, colour-blind shapes, key bindings (`KB`) |
 | `06-sfx.js` | audio setup and every sound effect (`SFX`) |
 | `07-music.js` | procedural music |
@@ -80,6 +38,8 @@ If you don't know which of them you're talking to, ask once at the start of the 
 | `11-couch.js` | couch play (`PADS`, `LOC`, `couchJoin`, `hostGuest`) |
 | `12-gamepad.js` | controller menu navigation (`gpNav`) and P1 input (`readInput`) |
 | `13-match.js` | host state `S`, players, spawning, rounds, knock-outs, crates, drinks, emotes |
+| `13b-booty.js` | cake meter, Booty Quake, butt-shaped holes, dominoes, cake slices, gas, and the Booty Ball / Cake Heist / Big Booty Boss modes (`CONT` holds their limits) |
+| `13c-absurd.js` | the Big Sit, Balloon Booties, Loose Goose (`ABSURD` lists the rules picked more often) |
 | `14-bots.js` | bot AI (`botThink`, `BOTLV`) |
 | `15-sim.js` | `simStep`: the 60 Hz host simulation (movement, dashes, hits, mutators, belts, ice, seesaw) |
 | `16-results.js` | end of round and match, scorecards, awards |
@@ -92,7 +52,10 @@ If you don't know which of them you're talking to, ask once at the start of the 
 | `22-events-fx.js` | particles, pops, rumble, and `onEv` (how every game event looks and sounds) |
 | `23-canvas-sea.js` | canvas setup, mouse, sea background and floating props |
 | `24-map-art.js` | map textures (`getTex`) and drawing the table (`drawArena`) |
+| `24b-booty-art.js` | new map textures, holes, goals, the giant peach, golden cake, moon |
+| `24c-absurd-art.js` | the giant sitting booty, the goose, toilet rolls, butts bobbing in the punch |
 | `25-draw-things.js` | characters (`drawGuy`, hats, faces, backs), name tags, bombs, kegs, Deep End, floaters, bumpers |
+| `25a-character.js` | `drawGuy`, cheeks, trunks patterns, and the jiggle springs (`jiggle`, `squish`) |
 | `26-replay.js` | instant replay (`RPL`) |
 | `27-camera.js` | `render()`, camera, auto-fit (`fitCam`) |
 | `28-world-hud.js` | `drawWorld`, disco, `drawHUD`, `updateFX` |
@@ -101,13 +64,13 @@ If you don't know which of them you're talking to, ask once at the start of the 
 | `30b-daily.js` | daily challenges (`dailyList`, `dailyProgress`) |
 | `31-menus.js` | screens (`showScreen`), lobby UI (`syncUI`), all button wiring |
 | `31b-options.js` | the Settings panel (`#opts`) and the screen wake lock |
+| `31c-attract.js` | the silent bot brawl behind the title screen |
 | `32-main.js` | main loop (`logic`, `frame`), title preview |
 
 Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) and the `#segP` buttons in `page.html`. A new sound goes in `06-sfx.js` and gets played from `onEv` in `22-events-fx.js`. A new hat goes in `01-utils-data.js` (catalogue) and `25-draw-things.js` (`drawHat`).
 
 - `src/check.js` makes sure every inline script in the built file parses.
-- `b25.html` is an old build kept for A/B testing. Leave it alone.
-- `og.png` (repo root) is the link preview image named in the `og:image` tag in `page.html`. Pages serves it next to `index.html`.
+- `og.png` (repo root) is a link preview image. No tag points at it yet, because that needs the final web address.
 - `.gitattributes` keeps Unix line endings on every machine. The build splits `page.html` on `\n`, so don't remove it.
 
 **Main pieces of the code:**
@@ -118,14 +81,14 @@ Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) 
 - **`PROTO`.** Bump this number whenever you change network messages, the snapshot format or the `PK` fields. Players on mismatched builds then get told to refresh.
 - **Connections.** Players connect directly with WebRTC through PeerJS. If that fails, the game falls back to a relay: a built-in MQTT-over-WebSocket client that uses free public brokers (emqx, hivemq, eclipse, mosquitto).
   - The badge in the bottom-right shows ping and the connection path.
-  - The leaderboard (`lcb1/lb/<uid>`, retained messages), the Hub (`lcb1/hub/...`) and the room browser (`lcb1/rooms/...`) also run over MQTT. There's no server of our own.
+  - The leaderboard (`booty1/lb/<uid>`, retained messages), the Hub (`booty1/hub/...`) and the room browser (`booty1/rooms/...`) also run over MQTT. There's no server of our own.
 - **Couch play.** Extra controllers press START to join as local guests.
   - Player ids are `<ownerId>~<slot>`.
   - Controller ownership lives in `PADS`, and guest state in `LOC`.
   - Gamepad menu navigation is in `gpNav`.
 - **Maps.** The `MAPS` object holds shapes (`c` circle, `r`/`s` rect) plus optional `belts`, `ice`/`grip` and `holes`. Textures are drawn in `getTex(id)`, and lobby map buttons live in `#segP`. The camera auto-fits each map (`fitCam`).
 - **Client prediction.** A joined player predicts their own **walking** locally (`32-main.js`, the `disp` block) and is corrected toward the host. **Dashes are not predicted**: they start when the host says so. Dash prediction was tried in build 70 and removed, because it fired dashes the host never made and cut dashes short on the joined player's screen. Don't bring it back without testing on real connections (including the relay) through knock-outs, respawns and round changes.
-- **Saved data.** Settings and progress live in localStorage under `lcb_*` keys, read and written through `store.get/set`. Stats live in `lcb_stats`.
+- **Saved data.** Settings and progress live in localStorage under `booty_*` keys, read and written through `store.get/set`. Stats live in `booty_stats`.
 - **URL test flags.**
   - `?local` lets two tabs on one machine play together.
   - `?lag=200` fakes a 200 ms round trip for a joined player (use with `?local`). Test anything that touches client prediction with it.
