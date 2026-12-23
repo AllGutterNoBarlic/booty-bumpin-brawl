@@ -13,12 +13,12 @@ let fpsN=0,fpsT=0,FPS=60;function frame(now_){let dt=clamp((now_-last)/1000,0,.1
  if(NET.mode==='client'&&V){const L=Math.min(.45,(NET.rtt||.08)/2+(NET.relay?.06:.03));for(const p of V.players){const d=disp[p.id];if(!d)continue;
   if(p.id===NET.myId&&p.alive&&V.phase!=='intro'&&V.phase!=='results'&&V.phase!=='over'){const inp=lastInp||{x:0,y:0};let ix=inp.x||0,iy=inp.y||0;if(V.mut&&V.mut.includes('nolegs')&&V.phase==='play'){ix=0;iy=0}if(V.mut&&V.mut.includes('reverse')){ix=-ix;iy=-iy}
    const free=p.stun<=0&&p.dash<=0&&!(p.air>0)&&!(p.fall>0&&!p.alive);if(d.pvx==null){d.pvx=p.vx;d.pvy=p.vy}
-   if(free){const sp=(p.charge>0?105:255)*(p.aiming?.5:1)*(p.wob>0?.35:1)*(p.parry>0?.3:1)*(p.r>30?.9:1)*(V.gc&&V.gc.h===p.id?.88:1),f=1-Math.exp(-7*dt);d.pvx+=(ix*sp-d.pvx)*f;d.pvy+=(iy*sp-d.pvy)*f}else{d.pvx=p.vx;d.pvy=p.vy}
-   d.x+=d.pvx*dt;d.y+=d.pvy*dt;d.age+=dt;const tx=d.tx+d.vx*(L-Math.min(d.age,L)*0),ty=d.ty+d.vy*L,cr=free?4:14;d.x+=(d.tx+d.vx*L-d.x)*Math.min(1,dt*cr);d.y+=(ty-d.y)*Math.min(1,dt*cr);p.x=d.x;p.y=d.y;continue}
+   if(free){const sp=(p.charge>0?105:255)*(p.beans>0?1.35:1)*(p.aiming?.5:1)*(p.wob>0?.35:1)*(p.parry>0?.3:1)*(p.r>30?.9:1)*(V.gc&&V.gc.h===p.id?.88:1),f=1-Math.exp(-7*dt);d.pvx+=(ix*sp-d.pvx)*f;d.pvy+=(iy*sp-d.pvy)*f}else{d.pvx=p.vx;d.pvy=p.vy}
+   d.x+=d.pvx*dt;d.y+=d.pvy*dt;d.age+=dt;const tx=d.tx+d.vx*(L-Math.min(d.age,L)*0),ty=d.ty+d.vy*L,cr=free?4:14;d.x+=(d.tx+d.vx*L-d.x)*Math.min(1,dt*cr);d.y+=(ty-d.y)*Math.min(1,dt*cr);if(free&&!p.pzv)for(const w of worldWalls(V)){const [q,qx,qy]=segDist(d.x,d.y,w),rr=p.r+8;if(q<rr&&q>.01){d.x=qx+(d.x-qx)/q*rr;d.y=qy+(d.y-qy)/q*rr}}p.x=d.x;p.y=d.y;continue}
   d.age+=dt;if(d.age<.15){d.tx+=d.vx*dt;d.ty+=d.vy*dt}d.x+=(d.tx-d.x)*Math.min(1,dt*16);d.y+=(d.ty-d.y)*Math.min(1,dt*16);p.x=d.x;p.y=d.y}
-  for(const k of V.kegs)if(k.warn<=0){k.x+=k.vx*dt;k.y+=k.vy*dt}for(const c of V.corks)c.x+=c.vx*dt,c.y+=c.vy*dt;if(V.goose){V.goose.x+=V.goose.vx*dt;V.goose.y+=V.goose.vy*dt}if(V.sit)V.sit.t+=dt;if(V.ball&&!(V.ball.hold>0)){V.ball.x+=V.ball.vx*dt;V.ball.y+=V.ball.vy*dt}if(V.phase==='play'){V.matchT+=dt;V.mutT+=dt}if(V.bomb&&V.phase==='play')V.bomb.fuse=Math.max(0,V.bomb.fuse-dt);V.pt+=dt;}
+  for(const k of V.kegs)if(k.warn<=0){k.x+=k.vx*dt;k.y+=k.vy*dt}for(const c of V.corks)c.x+=c.vx*dt,c.y+=c.vy*dt;for(const d of V.dias||[]){d.x+=d.vx*dt;d.y+=d.vy*dt;d.t+=dt}if(V.goose){V.goose.x+=V.goose.vx*dt;V.goose.y+=V.goose.vy*dt}if(V.sit)V.sit.t+=dt;if(V.ball&&!(V.ball.hold>0)){V.ball.x+=V.ball.vx*dt;V.ball.y+=V.ball.vy*dt}if(V.phase==='play'){V.matchT+=dt;V.mutT+=dt}if(V.bomb&&V.phase==='play')V.bomb.fuse=Math.max(0,V.bomb.fuse-dt);V.pt+=dt;}
  replayTick(dt);if(attRun(dt))attSwap(()=>{updateFX(dt);render(dt)});else if(updateFX(dt),RPL.on&&RPL.v){const live=V;V=RPL.v;try{render(dt)}finally{V=live}}else render(dt);syncUI();
- if(IS_TOUCH&&V){const mp=V.players.find(q=>q.id===NET.myId);$('#tThrow').classList.toggle('has',!!(mp&&mp.gun>0))}
+ if(IS_TOUCH&&V){const mp=V.players.find(q=>q.id===NET.myId);$('#tThrow').classList.toggle('has',!!(mp&&(mp.gun>0||mp.cake>=100)));const tb=$('#tThrow b'),tx=mp&&mp.cake>=100?'💩':'🩲';if(tb.textContent!==tx)tb.textContent=tx}
  if(curScreen==='title')drawPreview(pvc,200);if($('#ward').classList.contains('on'))drawPreview(wpc,240);
  requestAnimationFrame(frame)}
 const pvc=$('#pv').getContext('2d');

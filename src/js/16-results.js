@@ -1,7 +1,7 @@
 // 16-results.js: end of round and match: scorecards and awards
 function endRound(){let al=inPlay();if(S.hydro){const mx=Math.max(0,...S.players.map(p=>p.spl|0)),top=S.players.filter(p=>(p.spl|0)===mx&&mx>0);al=S.hydroWin&&P(S.hydroWin)?[P(S.hydroWin)]:top.length===1?top:[]}let w=null,wt=null;
  if(S.settings.mode==='teams'){const ts=[...new Set(al.map(p=>p.team))];if(ts.length===1){wt=ts[0];S.players.filter(p=>p.team===wt).forEach(p=>{p.score++;p.wins++;if(p.alive)p.buzz++})}}
- else{w=al.length===1?al[0]:null;if(w){w.score++;w.wins++;w.buzz++;if(!w.rhit)ev('meme',{t:'FLAWLESS',x:w.x|0,y:w.y|0,v:1});else if(S.settings.mode==='stock'&&w.lives===1)ev('meme',{t:'CLUTCH',x:w.x|0,y:w.y|0,v:1})}}S.lastWinner=w?w.id:null;S.items=[];S.corks=[];
+ else{w=al.length===1?al[0]:null;if(w){w.score++;w.wins++;w.buzz++;if(!w.rhit)ev('meme',{t:'FLAWLESS',x:w.x|0,y:w.y|0,v:1});else if(nLives(S.settings)>1&&w.lives===1)ev('meme',{t:'CLUTCH',x:w.x|0,y:w.y|0,v:1})}}S.lastWinner=w?w.id:null;S.items=[];S.corks=[];
  if(S.settings.mode==='teams'){S.card=buildTeamCard(wt);startVote();S.phase='results';S.pt=0;S.bomb=null;S.kegs=[];ev('say',{text:wt===null?'Double knockout! Everybody drinks.':TEAMS[wt].n+' wins the round!',force:1});ev('win',{id:wt===null?null:'team'});return}
  S.card=buildCard(w);startVote();S.phase='results';S.pt=0;S.bomb=null;S.kegs=[];
  if(S.settings.mode==='draft'&&!S.players.some(p=>p.score>=S.settings.target)){S.offers={};for(const p of S.players)if(p!==w){const k=PKEYS.slice().sort(()=>Math.random()-.5).slice(0,3);S.offers[p.id]=k}}else S.offers=null;
@@ -34,7 +34,7 @@ function buildOver(c,title){const by=(f)=>[...S.players].sort((a,b)=>f(b)-f(a))[
  const ko=by(p=>p.kos);if(ko&&ko.kos>0)A.push('🥊 Most KOs: '+nm(ko)+' ('+ko.kos+')');
  const fl=by(p=>p.falls);if(fl&&fl.falls>0)A.push('🍹 Took a dip: '+nm(fl)+' ('+fl.falls+')');
  const sf=by(p=>p.selfs);if(sf&&sf.selfs>0)A.push('🤡 Self-yeets: '+nm(sf)+' ('+sf.selfs+')');
- const gl=by(p=>p.glassed||0);if(gl&&gl.glassed>0)A.push("🎯 Bartender's arm: "+nm(gl)+' ('+gl.glassed+')');
+ const gl=by(p=>p.glassed||0);if(gl&&gl.glassed>0)A.push("🩲 Laundry sniper: "+nm(gl)+' ('+gl.glassed+')');
  const pr=by(p=>p.parries||0);if(pr&&pr.parries>0)A.push('🛡️ Tightest clench: '+nm(pr)+' ('+pr.parries+')');
  const qk=by(p=>p.quakes||0);if(qk&&qk.quakes>0)A.push('🍑 Seismic booty: '+nm(qk)+' ('+qk.quakes+' quakes)');const go=by(p=>p.goals||0);if(go&&go.goals>0)A.push('⚽ Golden cheeks: '+nm(go)+' ('+go.goals+' goals)');
  const hb=by(p=>p.taken||0);if(hb&&hb.taken>2)A.push('🥴 Human piñata: '+nm(hb)+' (hit '+hb.taken+'×)');

@@ -57,14 +57,14 @@ function drawGuy(c,p,a,t,opts){opts=opts||{};const r=p.r,col=COLORS[p.color]||'#
  [-1,1].forEach(s=>{const shx=s*r*.7,shy=-r*.38,aa=armA(s),len=r*.8;const hx=shx+Math.cos(aa)*len*s*(flail?.6:.7)+s*r*.15,hy=shy+Math.sin(aa)*len;
   c.strokeStyle='#2d1038';c.lineWidth=r*.27+4;c.beginPath();c.moveTo(shx,shy);c.quadraticCurveTo(shx+s*r*.4,(shy+hy)/2,hx,hy);c.stroke();
   c.strokeStyle=col;c.lineWidth=r*.27;c.beginPath();c.moveTo(shx,shy);c.quadraticCurveTo(shx+s*r*.4,(shy+hy)/2,hx,hy);c.stroke();
-  if(s>0&&(p.gun==null||p.gun>0)){c.save();c.translate(hx,hy);c.rotate(flail?Math.sin(t*20)*.8:.2);drawCup(c);c.restore()}else{c.fillStyle=col;c.strokeStyle='#2d1038';c.beginPath();c.arc(hx,hy,r*.19,0,TAU);c.fill();c.lineWidth=2.5;c.stroke()}});
+  if(s>0&&(p.gun==null||p.gun>0)){c.save();c.translate(hx,hy);c.rotate(flail?Math.sin(t*20)*.8:.2);drawUndies(c,p.uk|0,r/26*.62);c.restore()}else{c.fillStyle=col;c.strokeStyle='#2d1038';c.beginPath();c.arc(hx,hy,r*.19,0,TAU);c.fill();c.lineWidth=2.5;c.stroke()}});
  // body: a pear in trunks
  const body=()=>{c.beginPath();c.moveTo(0,-r*1.3);c.bezierCurveTo(r*.66,-r*1.3,r*.8,-r*.72,r*.8,-r*.3);c.bezierCurveTo(r*.84,r*.2,r*.62,r*.56,0,r*.56);c.bezierCurveTo(-r*.62,r*.56,-r*.84,r*.2,-r*.8,-r*.3);c.bezierCurveTo(-r*.8,-r*.72,-r*.66,-r*1.3,0,-r*1.3);c.closePath()};
- c.fillStyle=col;body();c.fill();c.save();body();c.clip();
+ if(p.imp>0&&away)drawImp(c,p,a,r,fx,fy,t);c.fillStyle=col;body();c.fill();c.save();body();c.clip();
  if(!away){c.fillStyle=light;c.beginPath();c.ellipse(fx*r*.16,-r*.02,r*.46,r*.46,0,0,TAU);c.fill();c.strokeStyle='rgba(45,16,56,.35)';c.lineWidth=2;c.beginPath();c.arc(fx*r*.2,-r*.02,r*.05,0,TAU);c.stroke()}
  c.fillStyle=fill;c.beginPath();c.moveTo(-r,r*.14);c.quadraticCurveTo(0,r*.3,r,r*.14);c.lineTo(r,r);c.lineTo(-r,r);c.closePath();c.fill();c.strokeStyle='#2d1038';c.lineWidth=2.5;c.beginPath();c.moveTo(-r,r*.14);c.quadraticCurveTo(0,r*.3,r,r*.14);c.stroke();
  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(-r*.42,-r*.82,r*.14,r*.26,-.5,0,TAU);c.fill();c.restore();
- c.strokeStyle='#2d1038';c.lineWidth=3.5;c.lineJoin='round';body();c.stroke();
+ c.strokeStyle='#2d1038';c.lineWidth=3.5;c.lineJoin='round';body();c.stroke();if(p.imp>0&&!away)drawImp(c,p,a,r,fx,fy,t);
  // face. Turned away: it peeks back over one shoulder
  const sg=fx>=0?1:-1,ex=away?sg*r*.24:fx*r*.26,ey=away?-r*.84:-r*.72+fy*r*.08,er=r*(away?.23:.26),gap=away?.25:.31,lx=away?(charging||p.dash>0||air?Math.cos(p.face):sg*.4):fx,ly=away?(charging||p.dash>0||air?Math.sin(p.face):.5):fy;
  c.fillStyle='rgba(255,80,120,'+clamp(.18+p.buzz*.12,0,.75)+')';[-1,1].forEach(s=>{c.beginPath();c.ellipse(ex+s*r*gap*1.6,ey+r*.36,r*.15,r*.1,0,0,TAU);c.fill()});
@@ -91,7 +91,6 @@ function drawGuy(c,p,a,t,opts){opts=opts||{};const r=p.r,col=COLORS[p.color]||'#
  if(p.stun>0){for(let i=0;i<3;i++){const aa=t*6+i/3*TAU;drawStar(c,p.x+Math.cos(aa)*r*.9,p.y-r*1.9+Math.sin(aa)*r*.3,7,'#ffd23f')}}
  if(p.teeter&&!opts.noTag){c.fillStyle='#fff';c.font='22px '+FONT;c.textAlign='center';c.fillText('!!',p.x+Math.sin(t*20)*3,p.y-r*2.5)}}
 function walkHip(wk,sp,r){return wk*r*.1*clamp(sp/200,0,1)}
-function drawCup(c){c.strokeStyle='#2d1038';c.lineWidth=2.5;c.fillStyle='#ff4d6d';c.beginPath();c.moveTo(-8,-9);c.lineTo(8,-9);c.lineTo(6,9);c.lineTo(-6,9);c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(-7,-9,14,4);c.strokeRect(-8,-10,16,5);c.strokeStyle='#ffd23f';c.lineWidth=2.5;c.beginPath();c.moveTo(2,-9);c.lineTo(6,-18);c.stroke()}
 // springs that make the cheeks lag behind the body (called from updateFX for every player)
 function squish(id,v){if(id==null)return;const a=A_(id);a.jqv=(a.jqv||0)+v;a.jvw=(a.jvw||0)+v*22}
 function jiggle(a,p,ax,ay,dt){a.jq=a.jq||0;a.jqv=a.jqv||0;{const st=Math.floor(a.walk/Math.PI);if(a.stp!=null&&st!==a.stp&&p.alive&&!(p.air>0)&&!(p.dash>0)){const s=clamp(hyp(p.vx,p.vy)/255,0,1);a.jqv+=4.6*s;a.jvy=(a.jvy||0)+60*s}a.stp=st}a.jx=a.jx||0;a.jy=a.jy||0;a.jw=a.jw||0;a.jvx=(a.jvx||0)-ax*.32;a.jvy=(a.jvy||0)-ay*.32;a.jvw=(a.jvw||0)+(ax+ay)*.22;const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;for(let i=0;i<n;i++){a.jqv+=(-a.jq*430-a.jqv*8)*h;a.jq+=a.jqv*h;a.jvx+=(-a.jx*210-a.jvx*7)*h;a.jvy+=(-a.jy*210-a.jvy*7)*h;a.jvw+=(-a.jw*330-a.jvw*6)*h;a.jx+=a.jvx*h;a.jy+=a.jvy*h;a.jw+=a.jvw*h}

@@ -43,7 +43,7 @@
 </div>
 
 <div id="touch"><div id="tstick"><div id="tbase"><div id="tknob"></div></div><div class="hint">drag to move</div></div>
-<div class="tb2" id="tParry"><b>🛡️</b>CLENCH</div><div class="tb2" id="tBump"><b>🍑</b>BUMP</div><div class="tb2" id="tThrow"><b>🥛</b>THROW</div><div class="tb2" id="tEmote">😂</div></div>
+<div class="tb2" id="tParry"><b>🛡️</b>CLENCH</div><div class="tb2" id="tBump"><b>🍑</b>BUMP</div><div class="tb2" id="tThrow"><b>🩲</b>UNDIES</div><div class="tb2" id="tEmote">😂</div></div>
 <div id="buildno" style="position:fixed;right:8px;bottom:4px;z-index:30;font:600 11px Fredoka,sans-serif;color:#fff6e0;opacity:.55;pointer-events:none;text-shadow:0 1px 0 #2d1038">build __BUILD__<span id="netinfo"></span></div>
 <div id="rotate"><div>📱↻</div>Turn your phone sideways to brawl</div>
 <div id="lobby" class="screen">
@@ -61,14 +61,14 @@
       <div class="seg wrap" id="segM"><button data-v="classic">Last One Standing</button><button data-v="teams">Tag Team 2v2</button><button data-v="stock">Stock Brawl</button><button data-v="draft">Sore Losers</button><button data-v="happy">Happy Hour</button><button data-v="koth">King of the Coaster</button><button data-v="ball">⚽ Booty Ball</button><button data-v="heist">🍰 Cake Heist</button><button data-v="boss">👑 Big Booty Boss</button></div>
       <div class="small" id="mdesc" style="margin:4px 0 8px"></div>
       <div id="mapWrap"><label>Map</label>
-      <div class="seg wrap" id="segP"><button data-v="random">🎲 Random</button><button data-v="round">Round Table</button><button data-v="peach">The Big Peach</button><button data-v="cake">Layer Cake</button><button data-v="bouncy">Bouncy House</button><button data-v="counter">Bar Counter</button><button data-v="pong">Punch Pong</button><button data-v="coasters">Coaster Hop</button><button data-v="belt">Keg Line</button><button data-v="ice">Ice Bucket</button><button data-v="seesaw">Seesaw</button><button data-v="donut">The Donut</button><button data-v="pool">Pool Table</button><button data-v="dance">Dance Floor</button><button data-v="bridge">Two Tables</button><button data-v="swiss">Swiss Cheese</button></div></div>
+      <div class="seg wrap" id="segP"><button data-v="random">🎲 Random</button><button data-v="round">Round Table</button><button data-v="bertha">Big Bertha</button><button data-v="panties">Granny Panties</button><button data-v="truck">The Dump Truck</button><button data-v="throne">The Throne</button><button data-v="peach">The Big Peach</button><button data-v="cake">Layer Cake</button><button data-v="bouncy">Bouncy House</button><button data-v="counter">Bar Counter</button><button data-v="coasters">Coaster Hop</button><button data-v="belt">Keg Line</button><button data-v="ice">Ice Bucket</button><button data-v="seesaw">Seesaw</button><button data-v="donut">Jelly Donut</button><button data-v="pool">Pool Table</button><button data-v="dance">Dance Floor</button><button data-v="bridge">Two Tables</button></div></div>
       <div id="livesWrap"><label style="display:block;margin-top:8px">Lives</label>
       <div class="seg" id="segL"><button data-v="2">❤️❤️</button><button data-v="3">❤️❤️❤️</button></div></div>
       <div id="tgtWrap"><label style="display:block;margin-top:8px">First to</label>
       <div class="seg" id="segT"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
       <label style="display:block;margin-top:8px">Drink cards</label>
       <div class="seg" id="segD"><button data-v="1">🍺 On</button><button data-v="0">🧃 Off</button></div>
-      <label style="display:block;margin-top:8px">Mystery crates (drinks, cake, powerups)</label>
+      <label style="display:block;margin-top:8px">Mystery crates (undies, implants, beans, cake)</label>
       <div class="seg" id="segG"><button data-v="1">🍾 On</button><button data-v="0">Off</button></div>
       <div id="pubWrap"><label style="display:block;margin-top:8px">Room</label>
       <div class="seg" id="segV"><button data-v="0">🔒 Friends only</button><button data-v="1">🌐 Public</button></div></div>
@@ -80,7 +80,7 @@
       <button id="bStart" class="big go">Start the brawl!<span class="padhint"> (START)</span></button>
     </div>
     <div class="waitmsg" id="lwait">Waiting for host...</div>
-    <div class="ctrls"><div class="touchonly">Drag left side to move. Hold <b>BUMP</b>, release to launch. <b>CLENCH</b> right before a hit.</div><div class="keyonly"><kbd>WASD</kbd> move · hold <kbd>Space</kbd> bump · <kbd>Shift</kbd> clench · <kbd>F</kbd> throw (tap twice) · <kbd>1-8</kbd> emotes</div>Hits fill your booty with cake. Full booty + full charge = <b>Booty Quake</b>. Hold a full charge too long and you burp.</div>
+    <div class="ctrls"><div class="touchonly">Drag left side to move. Hold <b>BUMP</b>, release to launch. <b>CLENCH</b> right before a hit.</div><div class="keyonly"><kbd>WASD</kbd> move · hold <kbd>Space</kbd> bump · <kbd>Shift</kbd> clench · <kbd>F</kbd> fling undies (tap twice) · <kbd>1-8</kbd> emotes</div>Hits fill your booty with cake. Full booty: full charge = <b>Booty Quake</b>, throw = <b>Diaper Bomb</b>. Hold a full charge too long and you burp.</div>
   </div>
 </div>
 
@@ -133,6 +133,11 @@
 <div class="orow"><span>Screen shake</span><button id="oShake" class="ghost"></button></div>
 <div class="orow"><span>Flashes and disco lights</span><button id="oFlash" class="ghost"></button></div>
 <div class="orow"><span>Colour-blind shapes</span><button id="oCb" class="ghost"></button></div>
+<div class="olbl">Which one is me?</div>
+<div class="orow"><span>Circle under me</span><button id="oRing" class="ghost"></button></div>
+<div class="orow"><span>Circles under everyone</span><button id="oRingA" class="ghost"></button></div>
+<div class="orow"><span>Glow around me</span><button id="oGlow" class="ghost"></button></div>
+<div class="orow"><span>Giant arrow over me</span><button id="oArrow" class="ghost"></button></div>
 <div class="olbl">Controls</div>
 <div class="orow keyonly"><span>Mouse aim<small>left click bumps toward the cursor, right click clenches</small></span><button class="maim ghost"></button></div>
 <div class="orow"><span>Control tips</span><button id="eTut" class="ghost">Show again</button></div>

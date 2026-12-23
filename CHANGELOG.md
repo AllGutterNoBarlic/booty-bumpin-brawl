@@ -9,6 +9,20 @@ Newest first. Every change adds an entry. Format:
 
 Everything below build 1 is from Belly Bumpin' Brawl, before the fork.
 
+## 2026-12-23 · asked by Curt (build 2)
+- **Lives last longer.** Most maps now have permanent padded walls you bounce off, with only a few open edges. The walls come down in sudden death. Butt-shaped holes heal after a few seconds
+- **Pick your spot:** when you fall you come back on a flying toilet. Steer it anywhere, tap bump or clench to drop in, and a soap bubble keeps you safe for about 2 seconds
+- **F now throws undies**, and which pair you get is random: granny panties, g-string, thongerang, skid marks, lucky boxers, great grandma's bloomers, long johns or a crusty sock. Each one flies differently. You find another pair every few seconds
+- **Diaper Bomb:** a full booty now gives you a choice. Charge fully for the Booty Quake, or press F to lob a giant dirty diaper
+- **Implants** power-up: two giant balloons in a bikini top. Walk into people to launch them, and hits on you are softer until they pop
+- **Beans** power-up: run faster and leave a gas trail
+- Four new maps: The Dump Truck (it dumps), Granny Panties, Big Bertha (she had beans) and The Throne (it flushes). The Donut has a jelly bumper instead of a hole
+- Swiss Cheese and Punch Pong are out of the lobby and only turn up rarely
+- Two new chaos rules: Laundry Day and Silicone Valley
+- **Easier to spot yourself:** a big YOU pointer at the start of each round, a bouncing arrow and bigger name over you, and your score card is outlined. Settings has four extras, all off by default: circle under me, circles under everyone, glow, giant arrow
+- Stock Brawl (3 lives) is the default mode, and Last One Standing, Tag Team and Sore Losers give you 2 lives
+- Everyone in a room needs this build
+
 ## 2026-12-23 · asked by Curt (build 1)
 - New game: **Booty Bumpin' Brawl**. New name, look and colours, and everyone now floats in fruit punch. Its rooms, saves and levels are separate from Belly Bumpin' Brawl
 - Everyone has a real booty. It jiggles, squashes and bounces, and you turn around and hit butt first

@@ -10,7 +10,7 @@ function addPop(x,y,text,col,size,life,pr){if(document.hidden)return;size=size||
 function burst(x,y,n,cols,spd,sz,grav){if(document.hidden){rings=[];return}for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(.3,1)*spd;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,z:0,vz:rnd(100,350)*(grav?1:0),t:0,life:rnd(.4,.9),sz:rnd(.5,1)*sz,col:pick(cols),g:grav?1:0})}}
 function onEv(e){const p=e.id?vp(e.id):null;if(NET.myId&&(e.id===NET.myId||e.kid===NET.myId)){if(e.k==='hand')achEv('hand');else if(e.k==='flipped')achEv('stow');else if(e.k==='treasure')achEv('treasure');else if(e.k==='pzwin'){achEv('deep');achEv('treasure');if(e.t<120)achEv('deepfast')}else if(e.k==='slap'&&e.at)achEv('slap');else if(e.k==='burp')achEv('burp');else if(e.k==='emote'&&e.em===2){achEv('dance');danceChain()}else if(e.k==='quake'&&e.n>=3)achEv('quake3');else if(e.k==='goal')achEv('peach');else if(e.k==='gold'&&e.st)achEv('yoink');else if(e.k==='meme'&&e.kid&&/TRIPLE|RAMPAGE|UNSTOPPABLE/.test(e.t))achEv('triple')}if(NET.myId&&e.by===NET.myId){if(e.k==='holed')achEv('hole');else if(e.k==='domino'&&e.n>=2)achEv('chain')}const pitch=p?.8+((p.color*7)%8)/10:1;
  switch(e.k){
- case 'cakefull':if(p){const me_=mineId(e.id);if(me_)SFX.full();addPop(p.x,p.y-74,me_?'QUAKE READY!':'UH OH',me_?'#ffd23f':'#ffe9a8',me_?30:20,1.1);A_(e.id).jvw=260;burst(p.x,p.y,12,['#ffd23f','#fff3b0','#ff9fc6'],220,5,0)}break;
+ case 'cakefull':if(p){const me_=mineId(e.id);if(me_)SFX.full();addPop(p.x,p.y-74,me_?'BOOTY FULL!':'UH OH',me_?'#ffd23f':'#ffe9a8',me_?30:20,1.1);A_(e.id).jvw=260;burst(p.x,p.y,12,['#ffd23f','#fff3b0','#ff9fc6'],220,5,0)}break;
  case 'sitwarn':SFX.whoosh(1);break;
  case 'sit':SFX.boom();shake=Math.max(shake,34);flash=Math.max(flash,.2);if(V)for(const q of V.players)squish(q.id,12);burst(e.x,e.y,50,['#fff','#ff9fc6','#ffd23f','#c98a4a'],720,10,1);for(const r of [150,230,310])rings.push({x:e.x,y:e.y,t:0,life:.55,r,col:'#fff'});addPop(e.x,e.y-150,pick(['THIS SEAT TAKEN?','SAT UPON!','OCCUPIED!','PLEASE BE SEATED','COMFY.']),'#ffd23f',50,1.4,3);break;
  case 'burst':SFX.whoosh(1);SFX.pop();if(p)addPop(e.x,e.y-70,pick(['PFFFFFFFT!','*POP*','TOO MUCH AIR!','WHEEEEEE!']),'#ff7ab8',38,1.1,2);squish(e.id,18);burst(e.x,e.y,24,['#fff','#ffd9e6','#ff9fc6'],520,8,0);break;
@@ -32,8 +32,8 @@ function onEv(e){const p=e.id?vp(e.id):null;if(NET.myId&&(e.id===NET.myId||e.kid
  case 'domino':SFX.bonk(.5);squish(e.id,12);shake=Math.max(shake,8);burst(e.x,e.y,14,['#fff','#ffd23f','#ff9f1c'],420,6,0);addPop(e.x,e.y-34,e.n>1?'x'+(e.n+1)+' CHEEK CHAIN!':'DOMINO!',e.n>1?'#ff7ab8':'#ffd23f',28+Math.min(4,e.n)*6,.9);break;
  case 'holed':addPop(e.x,e.y-90,'HOLE IN ONE!','#ff7ab8',32,1.2,2);break;
  case 'dash':SFX.whoosh(e.c);burst(e.x,e.y,6+e.c*8,['#fff','#f0e0c0'],180,8,0);break;
- case 'bonk':{const hs=Math.min(1.5,.5+e.s);squish(e.id,11*hs);squish(e.by,8*hs);if(e.id)A_(e.id).sq=1;if(e.by)A_(e.by).sq=.6;rumble(e.id,Math.min(1,.35+e.s*.4),90+e.s*90);const vq=vp(e.id);if(vq){const l=hyp(vq.vx,vq.vy)||1;const k=Math.min(16,4+e.s*9);kickX+=vq.vx/l*k;kickY+=vq.vy/l*k}if(e.s>1.1)flash=Math.max(flash,.06+.05*e.s)}if(e.id===NET.myId&&navigator.vibrate)try{navigator.vibrate(e.s>1.2?[40,30,60]:35)}catch(_){}if(e.s>1.3&&Math.random()<.5)SFX.airhorn();if(e.perf)addPop(e.x,e.y-70,'PERFECT!','#ffd23f',30,.8);SFX.bonk(e.s);if(e.id)SFX.oof(pitch,e.s);shake=Math.max(shake,6+e.s*12);burst(e.x,e.y,14+e.s*10,['#fff','#ffd23f','#ff9f1c'],420+e.s*200,7,0);rings.push({x:e.x,y:e.y,t:0,life:.35,r:20+e.s*60,col:'#fff'});
-  addPop(e.x,e.y-30,e.butt?pick(['BUTT BUMP!','FROM BEHIND!','REAR ENDED!']):e.cork?pick(['GLASSED!','BULLSEYE!','CLONK!']):e.keg?pick(['ROLLED!','WIPED OUT!','THREE-PLY\'D!']):(e.s>1.3?pick(['EMOTIONAL DAMAGE','YEET!','CRITICAL HIT','SENT TO THE SHADOW REALM','BONK!']):pick(['BONK!','WHAM!','OOF!','BLAM!','THWUMP!','BOOP!','SMACK!','bonk'])),pick(['#ffd23f','#fff','#ff9f1c']),26+e.s*22);if(e.s>1.05)flash=.12;
+ case 'bonk':{const hs=Math.min(1.5,.5+e.s);squish(e.id,11*hs);squish(e.by,8*hs);if(e.id)A_(e.id).sq=1;if(e.by)A_(e.by).sq=.6;rumble(e.id,Math.min(1,.35+e.s*.4),90+e.s*90);const vq=vp(e.id);if(vq){const l=hyp(vq.vx,vq.vy)||1;const k=Math.min(16,4+e.s*9);kickX+=vq.vx/l*k;kickY+=vq.vy/l*k}if(e.s>1.1)flash=Math.max(flash,.06+.05*e.s)}if(e.id===NET.myId&&navigator.vibrate)try{navigator.vibrate(e.s>1.2?[40,30,60]:35)}catch(_){}if(e.s>1.3&&Math.random()<.5)SFX.airhorn();if(e.perf)addPop(e.x,e.y-70,'PERFECT!','#ffd23f',30,.8);SFX.bonk(e.s);if(e.cork)SFX.slap();if(e.id)SFX.oof(pitch,e.s);shake=Math.max(shake,6+e.s*12);burst(e.x,e.y,14+e.s*10,['#fff','#ffd23f','#ff9f1c'],420+e.s*200,7,0);rings.push({x:e.x,y:e.y,t:0,life:.35,r:20+e.s*60,col:'#fff'});
+  addPop(e.x,e.y-30,e.butt?pick(['BUTT BUMP!','FROM BEHIND!','REAR ENDED!']):e.cork?pick((UND[e.u|0]||UND[0]).say):e.keg?pick(['ROLLED!','WIPED OUT!','THREE-PLY\'D!']):(e.s>1.3?pick(['EMOTIONAL DAMAGE','YEET!','CRITICAL HIT','SENT TO THE SHADOW REALM','BONK!']):pick(['BONK!','WHAM!','OOF!','BLAM!','THWUMP!','BOOP!','SMACK!','bonk'])),pick(['#ffd23f','#fff','#ff9f1c']),26+e.s*22);if(e.s>1.05)flash=.12;
   if(e.id){const a=A_(e.id);a.pvx+=rnd(-300,300);a.pvy+=rnd(-300,300)}break;
  case 'clang':SFX.clang();if(V)for(const q of V.players)if(hyp(q.x-e.x,q.y-e.y)<90)squish(q.id,13);shake=Math.max(shake,14);burst(e.x,e.y,24,['#fff','#cfe8ff'],520,6,0);addPop(e.x,e.y-30,'CLANG!','#cfe8ff',48);rings.push({x:e.x,y:e.y,t:0,life:.4,r:90,col:'#cfe8ff'});break;
  case 'bump':SFX.bump();squish(e.id,6);squish(e.by,6);break;
@@ -66,7 +66,7 @@ function onEv(e){const p=e.id?vp(e.id):null;if(NET.myId&&(e.id===NET.myId||e.kid
  case 'win':if(e.id){SFX.fanfare();if(ambOn)SFX.crowd('cheer',2);else SFX.cheer()}else SFX.sad();break;
  case 'champ':for(let i=0;i<5;i++)burst(CX+(i-2)*210,CY+rnd(-60,60),26,['#ff5a5f','#3fa7ff','#ffd23f','#4cd964','#c77dff','#fff6e0'],520,7,1);SFX.fanfare();setTimeout(()=>{if(!ambOn)SFX.cheer();else if(!RPL.on)SFX.crowd('cheer',3)},400);setTimeout(()=>SFX.fanfare(),900);break;
  case 'full':if(e.id===NET.myId)SFX.full();break;
- case 'sudden':SFX.horn();flash=.2;break;
+ case 'sudden':SFX.horn();flash=.2;if(e.w){shake=Math.max(shake,16);if(V)for(const q of mapWalls(V.map).segs)if(Math.random()<.4){const w=toWorld(q[0],q[1],V);burst(w[0],w[1],3,[(MAPS[V.map]||{}).wc||'#ff7ab8','#fff'],260,7,1)}}break;
  case 'glass':{const big=e.hp<=0&&!e.small;SFX.glass(e.hp<=0);shake=Math.max(shake,big?9:4);burst(e.x,e.y,big?26:8,['#d8f3ff','#ffffff','#a8dcf5'],big?420:200,big?6:4,1);addPop(e.x,e.y-30,big?pick(['SMASH!','SHATTER!','CRASH!']):'CRACK!',big?'#d8f3ff':'#fff',big?36:24);break}
  case 'crowd':SFX.crowd(e.c,e.v);break;
  case 'whoa':if(p){addPop(p.x,p.y-60,pick(['WHOA!','NOPE!','CLOSE ONE']),'#fff',20,.7);const a=A_(p.id);a.pvx+=200}break;
@@ -76,9 +76,20 @@ function onEv(e){const p=e.id?vp(e.id):null;if(NET.myId&&(e.id===NET.myId||e.kid
  case 'zone':SFX.ding(0);addPop(e.x,e.y-40,'NEW THRONE!','#ffd23f',30);rings.push({x:e.x,y:e.y,t:0,life:.6,r:110,col:'#ffd23f'});break;
  case 'chaos':SFX.horn();flash=.2;shake=Math.max(shake,8);break;
  case 'item':SFX.pop();rings.push({x:e.x,y:e.y,t:0,life:.5,r:60,col:'#fff'});break;
- case 'drink':if(p){addPop(p.x,p.y-60,'*glug glug*','#ffe9a8',20,.6);const t0=AC?now():0;if(AC)for(let i=0;i<4;i++)tone('sine',rnd(180,260),rnd(90,140),.09,.25,t0+i*.1)}break;
+ case 'drink':SFX.pop();if(p)addPop(p.x,p.y-66,e.u===DIAPER?'DIRTY DIAPER!':(UND[e.u|0]||UND[0]).n+'!',e.u===DIAPER?'#c8f0a0':'#ffe9a8',e.u===DIAPER?28:20,.8);break;
+ case 'dia':SFX.whoosh(1);if(p)squish(e.id,8);addPop(e.x,e.y-60,pick(['INCOMING!','CHANGE THIS!','LOADED!']),'#c8f0a0',36,.9,2);break;
+ case 'splat':SFX.boom();SFX.splash();shake=Math.max(shake,24);if(mineId(e.id))rumble(e.id,.8,220);if(V)for(const q of V.players)if(hyp(q.x-e.x,q.y-e.y)<DIA_R)squish(q.id,11);burst(e.x,e.y,46,['#8a5a22','#a87432','#fff','#8fd14f'],600,10,1);for(const [r,l,c] of [[DIA_R,.5,'#a87432'],[DIA_R*.6,.36,'#c8f0a0']])rings.push({x:e.x,y:e.y,t:0,life:l,r,col:c});addPop(e.x,e.y-60,e.on?pick(['DIAPER BOMB!','BLOWOUT!','CODE BROWN!','CHANGING TIME!']):'WHAT A WASTE',e.on?'#ffd23f':'#fff',e.on?54:30,1.2,2);break;
+ case 'chest':SFX.boing();squish(e.by,12);squish(e.id,10);shake=Math.max(shake,9);burst(e.x,e.y,14,['#fff','#ff9fc6','#ffd23f'],380,6,0);rings.push({x:e.x,y:e.y,t:0,life:.28,r:70,col:'#ff9fc6'});addPop(e.x,e.y-44,pick(['CHEST BUMP!','AIRBAGS DEPLOYED!','BOIOIOING!','EYES UP HERE!']),'#ff7ab8',32,.9);break;
+ case 'imppop':SFX.pop();addPop(e.x,e.y-66,pick(['*PFFFT* DEFLATED','WARRANTY EXPIRED','POP! POP!']),'#ff9fc6',26,1);burst(e.x,e.y,16,['#ff4f8f','#fff'],300,6,0);break;
+ case 'hover':SFX.whoosh(.4);if(p&&mineId(e.id))rings.push({x:p.x,y:p.y,t:0,life:.6,r:130,col:'#fff'});break;
+ case 'dropin':SFX.bump();A_(e.id).land=gtime;squish(e.id,14);shake=Math.max(shake,7);burst(e.x,e.y,18,['#fff','#ffe0ec','#cfe8ff'],340,7,0);rings.push({x:e.x,y:e.y,t:0,life:.4,r:100,col:'#fff'});if(mineId(e.id)){rings.push({x:e.x,y:e.y,t:-.12,life:.6,r:190,col:'#ffd23f'});addPop(e.x,e.y-110,"I'M BACK!",'#ffd23f',34,1,2)}break;
+ case 'nope':if(mineId(e.id)){SFX.tick();if(p)addPop(p.x,p.y-30,'NOT THERE!','#ff5a5f',24,.5)}break;
+ case 'invhit':SFX.bump();rings.push({x:e.x,y:e.y,t:0,life:.3,r:70,col:'#bfe6ff'});addPop(e.x,e.y-34,pick(['BUBBLE!','NOT YET!','NICE TRY']),'#bfe6ff',24,.6);break;
+ case 'wall':SFX.bump();if(e.id)squish(e.id,5+7*e.s);rings.push({x:e.x,y:e.y,t:0,life:.25,r:24+34*e.s,col:'#fff'});if(e.s>1)addPop(e.x,e.y-28,pick(['BOINK!','SAVED!','PADDED!']),'#fff',22,.6);break;
+ case 'gimw':if(e.m==='truck')SFX.horn();else SFX.whoosh(.6);shake=Math.max(shake,5);break;
+ case 'gim':if(e.m==='bertha'){SFX.burp();SFX.boom();shake=Math.max(shake,26);burst(e.x,e.y,50,['#8fd14f','#c8f0a0','#fff'],640,11,0);for(const r of [200,420])rings.push({x:e.x,y:e.y,t:0,life:.6,r,col:'#c8f0a0'});addPop(e.x,e.y-70,pick(['BRRRAAAPPP!','EXCUSE HER!','THUNDER DOWN UNDER!']),'#c8f0a0',58,1.4,3)}else if(e.m==='throne'){SFX.splash();shake=Math.max(shake,12);addPop(CX,CY-60,'FLUSSSSHHH!','#7fd3ff',58,1.4,3)}else{SFX.whoosh(1);shake=Math.max(shake,14);addPop(CX,CY-60,'DUMPING!','#ffd23f',58,1.4,3)}break;
  case 'parry':SFX.whoosh(e.dodge?.6:.2);if(p&&e.dodge)burst(p.x,p.y,8,['#fff','#e8f4ff'],160,6,0);if(p&&!e.dodge)rings.push({x:p.x,y:p.y-8,t:0,life:.22,r:55,col:'#ffd23f'});break;
- case 'catch':SFX.pickup();if(p)addPop(p.x,p.y-60,'CAUGHT IT!','#5be37d',30);shake=Math.max(shake,5);break;
+ case 'catch':SFX.pickup();if(p)addPop(p.x,p.y-60,e.b?'WELCOME HOME!':'CAUGHT IT!','#5be37d',e.b?20:30);shake=Math.max(shake,5);break;
  case 'deflect':SFX.clang();addPop(e.x,e.y-30,e.bat?pick(['RETURN TO SENDER!','BOOTY SMASH!','HOME RUN!']):e.bump?pick(['CLENCHED!','NO U','NOT TODAY','DENIED']):'DEFLECTED!','#ffd23f',e.bump?36:30);burst(e.x,e.y,16,['#ffd23f','#fff'],380,5,0);shake=Math.max(shake,8);flash=.08;break;
  case 'burp':SFX.bonk(.2);tone('sawtooth',90,55,.35,.25);if(p){addPop(p.x,p.y-60,pick(['*BUUURP*','OVERCOOKED','HELD IT TOO LONG','excuse me','SKILL ISSUE']),'#9be37a',26,.9);burst(p.x,p.y-10,14,['#c8f0a0','#9be37a','#fff'],200,7,0)}break;
  case 'perfect':tone('square',880,1320,.12,.18);if(p)rings.push({x:p.x,y:p.y-8,t:0,life:.25,r:70,col:'#ffd23f'});break;
@@ -87,9 +98,9 @@ function onEv(e){const p=e.id?vp(e.id):null;if(NET.myId&&(e.id===NET.myId||e.kid
  case 'meme':addPop(e.x,e.y-90,e.t,pick(['#ffd23f','#ff7eb6','#2bd2ff','#fff']),e.t.length>12?28:38,1.3,2);if(e.v)say(e.t.toLowerCase().replace(/!/g,''));shake=Math.max(shake,6);break;
  case 'whiff':tone('triangle',300,150,.15,.2);if(p)addPop(p.x,p.y-55,pick(['whiff','air ball','swing and a miss','clenched the air']),'#ccc',18,.6);break;
  case 'crate':SFX.pickup();burst(e.x,e.y,18,['#c98a4a','#8a5a2e','#ffd23f'],320,6,1);addPop(e.x,e.y-40,e.n,pick(['#ffd23f','#5be37d','#ff7eb6']),28,1.1);break;
- case 'corkup':SFX.pop();addPop(e.x,e.y-30,'+1 DRINK','#ffe9a8',18,.6);break;
+ case 'corkup':SFX.pop();addPop(e.x,e.y-30,'+1 UNDIES','#ffe9a8',18,.6);break;
  case 'armor':SFX.clang();addPop(e.x,e.y-50,'ARMOR SAVED YOU!','#ffd23f',22);burst(e.x,e.y,16,['#ffd23f','#fff'],350,5,0);break;
  case 'pickup':SFX.pickup();addPop(e.x,e.y-40,'CORK BLASTER!','#ffd23f',26);break;
- case 'shot':SFX.whoosh(.5);shake=Math.max(shake,5);burst(e.x,e.y,10,['#fff','#ffe9a8','#fff6e0'],300,6,0);addPop(e.x,e.y-20,e.last?'LAST ONE!':'YEET!','#fff',e.last?24:28,.6);break;
+ case 'shot':SFX.whoosh(.5);shake=Math.max(shake,5);burst(e.x,e.y,10,['#fff','#ffe9a8','#fff6e0'],300,6,0);addPop(e.x,e.y-20,e.u===7?'EW!':e.u===1?'TWANG!':'YEET!','#fff',28,.6);break;
  }}
 

@@ -90,12 +90,12 @@ const S_hfx=[];function drawHandArm(c,x,y,u,t){const rise=Math.min(1,u/.22),e=1-
  c.beginPath();c.ellipse(-56,8,10,20,-.9,0,TAU);c.fill();c.stroke();c.restore()}
 function drawSlapFx(c,dt){for(const h of S_hfx){h.t+=dt;const u=h.t/.45;c.save();c.globalAlpha=Math.max(0,1-u);c.translate(h.x,h.y);c.rotate(h.a-Math.PI/2+(1-u)*1.4);c.strokeStyle='#2d1038';c.lineWidth=4;c.fillStyle='#f2c79b';c.beginPath();c.ellipse(0,-50,40,52,0,0,TAU);c.fill();c.stroke();
  for(const fx of [-28,-10,8,26]){c.beginPath();c.ellipse(fx,-110,9,24,0,0,TAU);c.fill();c.stroke()}c.restore()}for(let i=S_hfx.length-1;i>=0;i--)if(S_hfx[i].t>.45)S_hfx.splice(i,1)}
-function drawTag(c,p,isMe,t,pre){if(!p.alive)return;const y=p.y-p.r*2.65-(isMe?6:0);c.font=(isMe?'18px ':'15px ')+FONT;c.textAlign='center';c.lineWidth=4;c.strokeStyle='#2d1038';const label=(isMe?'▼ ':'')+(pre||'')+(cbOn?CBS[p.color]+' ':'')+dispName(p);
+function drawTag(c,p,isMe,t,pre){if(!p.alive)return;const y=p.y-p.r*2.65-(isMe?6:0);c.font=(isMe?'21px ':'14px ')+FONT;c.textAlign='center';c.lineWidth=4;c.strokeStyle='#2d1038';const label=(pre||'')+(cbOn?CBS[p.color]+' ':'')+dispName(p);
  const lt=(p.lv&&!p.bot&&V&&(V.phase==='lobby'||V.hub))?'Lv '+p.lv:'';let x=p.x;if(lt){const big=c.font;c.font='12px '+FONT;const lw=c.measureText(lt).width+6;c.font=big;const w=c.measureText(label).width;x=p.x-lw/2;c.textAlign='left';c.font='12px '+FONT;c.lineWidth=3;c.strokeText(lt,x+w/2+6,y);c.fillStyle=p.lv>=69?'#ff7ac0':p.lv>=67?'#ffd23f':'#fff6e0';c.fillText(lt,x+w/2+6,y);c.font=big;c.textAlign='center';c.lineWidth=4}
- c.strokeText(label,x,y);c.fillStyle=isMe?'#fff':COLORS[p.color];c.fillText(label,x,y);
+ if(isMe)drawArrow(c,p.x,y-22-(nLives(V.settings||{})>1&&p.lives>0&&V.phase!=='lobby'?16:0),COLORS[p.color],arrowOn?1.6:.85,t);c.strokeText(label,x,y);c.fillStyle=isMe?'#fff':COLORS[p.color];c.fillText(label,x,y);
  if(false&&p.slosh>0){const pc=Math.round(p.slosh*100);c.font='13px '+FONT;c.lineWidth=3;c.strokeStyle='#2d1038';c.strokeText(pc+'% sloshed',p.x,y+28);c.fillStyle=pc>=90?'#ff5a5f':pc>=45?'#ffd23f':'#fff6e0';c.fillText(pc+'% sloshed',p.x,y+28)}
- if(V&&V.settings&&V.settings.mode==='stock'&&V.phase!=='lobby'&&p.lives>0){c.font='14px sans-serif';c.textAlign='center';c.fillStyle='#ff5a5f';c.fillText('♥'.repeat(p.lives),p.x,y-18)}
- const n=(p.gun||0)>1?p.gun:0;for(let i=0;i<n;i++){const x=p.x-(n-1)*6+i*12;c.save();c.translate(x,y+11);c.scale(.4,.4);drawPint(c,1);c.restore()}}
+ if(V&&V.settings&&nLives(V.settings)>1&&V.phase!=='lobby'&&p.lives>0){c.font='14px sans-serif';c.textAlign='center';c.fillStyle='#ff5a5f';c.fillText('♥'.repeat(p.lives),p.x,y-(isMe?21:16))}
+ const n=(p.gun||0)>1?p.gun:0;for(let i=0;i<n;i++){const x=p.x-(n-1)*6+i*12;c.save();c.translate(x,y+11);drawUndies(c,p.uk|0,.32);c.restore()}}
 function drawBubble(c,p,t){if(!p.alive||p.emote<0||p.emoteT<=0)return;const txt=EMOTES[p.emote];const a=clamp(p.emoteT*3,0,1),s=p.emoteT>2?1+(p.emoteT-2)*2:1;
  c.save();c.globalAlpha=a;c.translate(p.x+p.r,p.y-p.r*2.6);c.scale(s,s);c.font='17px '+FONT;const w=c.measureText(txt).width+18;
  c.fillStyle='#fff';c.strokeStyle='#2d1038';c.lineWidth=3;rr2(c,0,-30,w,28,10);c.fill();c.stroke();c.beginPath();c.moveTo(6,-3);c.lineTo(-6,8);c.lineTo(16,-3);c.fill();

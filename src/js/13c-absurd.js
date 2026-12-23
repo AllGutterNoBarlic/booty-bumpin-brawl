@@ -1,5 +1,5 @@
 // 13c-absurd.js: the really silly chaos rules, host side: the Big Sit (a giant booty sits on the table), Balloon Booties, the Loose Goose
-const ABSURD=['sit','balloon','goose','gas','magnet','jelly','moon','cakeday']; // these get picked more often, see chooseMuts
+const ABSURD=['sit','balloon','goose','gas','magnet','jelly','moon','cakeday','laundry','silicone']; // these get picked more often, see chooseMuts
 const SIT_R=150,SIT_WARN=1.7,SIT_STAY=.9;
 function resetAbsurd(){S.goose=null;S.gooseT=.6;S.sit=null;S.sitT=2}
 function absurdStep(dt){const M=S.mut;
@@ -15,7 +15,7 @@ function absurdStep(dt){const M=S.mut;
   else{p.cake=Math.min(100,(p.cake||0)+11*dt);if(p.cake>=100){p.blow=.95;p.blS=Math.random()<.5?1:-1;p.blA=Math.random()*TAU;p.blD=Math.atan2(CY-p.y,CX-p.x)+rnd(-.9,.9);ev('burst',{id:p.id,x:p.x|0,y:p.y|0})}}}
  // Loose Goose: chases the biggest booty and bites it. Bump it or clench and it goes flying
  if(M.includes('goose'))gooseStep(dt);else S.goose=null}
-function sitSlam(q){let n=0;for(const p of alive()){if(p.air>0||p.hand>0)continue;const dx=p.x-q.x,dy=p.y-q.y,d=hyp(dx,dy)||1;if(d>SIT_R+p.r)continue;if(p.parry>0){p.blocked=1;p.pcd=0;p.parries=(p.parries||0)+1;addCake(p,25);ev('deflect',{x:p.x|0,y:p.y|0,bump:1,id:p.id});continue}
+function sitSlam(q){let n=0;for(const p of alive()){if(p.air>0||p.hand>0||p.inv>0)continue;const dx=p.x-q.x,dy=p.y-q.y,d=hyp(dx,dy)||1;if(d>SIT_R+p.r)continue;if(p.parry>0){p.blocked=1;p.pcd=0;p.parries=(p.parries||0)+1;addCake(p,25);ev('deflect',{x:p.x|0,y:p.y|0,bump:1,id:p.id});continue}
   const f=(520+(1-d/(SIT_R+p.r))*420)*slosh(p);p.vx=dx/d*f;p.vy=dy/d*f;p.stun=.65;p.dash=0;p.charging=0;p.charge=0;p.full=0;p.dm=0;addCake(p,12);dropGold(p);n++}
  if(S.ball&&!(S.ball.hold>0)){const b=S.ball,dx=b.x-q.x,dy=b.y-q.y,d=hyp(dx,dy)||1;if(d<SIT_R+b.r){b.vx=dx/d*950;b.vy=dy/d*950}}
  for(const r of S.rails)if(r.hp>0&&segDist(q.x,q.y,r)[0]<SIT_R)dmgRail(r,2);S.hs=Math.max(S.hs||0,.1);ev('sit',{x:q.x|0,y:q.y|0,n})}

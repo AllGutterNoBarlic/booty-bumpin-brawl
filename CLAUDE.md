@@ -42,6 +42,8 @@ A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, 
 | `13-match.js` | host state `S`, players, spawning, rounds, knock-outs, crates, drinks, emotes |
 | `13b-booty.js` | cake meter, Booty Quake, butt-shaped holes, dominoes, cake slices, gas, and the Booty Ball / Cake Heist / Big Booty Boss modes (`CONT` holds their limits) |
 | `13c-absurd.js` | the Big Sit, Balloon Booties, Loose Goose (`ABSURD` lists the rules picked more often) |
+| `13d-walls.js` | permanent walls (`mapWalls`, `wallHit`), lives per mode (`nLives`), sudden death time, and the truck, throne and Bertha tricks (`gimStep`) |
+| `13e-moves.js` | undies (`UND`), Diaper Bomb, implants, beans, and dropping back in after a fall (`dropStep`, `landDrop`) |
 | `14-bots.js` | bot AI (`botThink`, `BOTLV`) |
 | `15-sim.js` | `simStep`: the 60 Hz host simulation (movement, dashes, hits, mutators, belts, ice, seesaw) |
 | `16-results.js` | end of round and match, scorecards, awards |
@@ -56,6 +58,7 @@ A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, 
 | `24-map-art.js` | map textures (`getTex`) and drawing the table (`drawArena`) |
 | `24b-booty-art.js` | new map textures, holes, goals, the giant peach, golden cake, moon |
 | `24c-absurd-art.js` | the giant sitting booty, the goose, toilet rolls, butts bobbing in the punch |
+| `24d-moves-art.js` | walls, the four booty maps, undies, diaper, implants, flying toilet, soap bubble, and the "which one is me" markers |
 | `25-draw-things.js` | characters (`drawGuy`, hats, faces, backs), name tags, bombs, kegs, Deep End, floaters, bumpers |
 | `25a-character.js` | `drawGuy`, cheeks, trunks patterns, and the jiggle springs (`jiggle`, `squish`) |
 | `26-replay.js` | instant replay (`RPL`) |
@@ -88,7 +91,7 @@ Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) 
   - Player ids are `<ownerId>~<slot>`.
   - Controller ownership lives in `PADS`, and guest state in `LOC`.
   - Gamepad menu navigation is in `gpNav`.
-- **Maps.** The `MAPS` object holds shapes (`c` circle, `r`/`s` rect) plus optional `belts`, `ice`/`grip` and `holes`. Textures are drawn in `getTex(id)`, and lobby map buttons live in `#segP`. The camera auto-fits each map (`fitCam`).
+- **Maps.** The `MAPS` object holds shapes (`c` circle, `r`/`s` rect) plus optional `belts`, `ice`/`grip` and `holes`. `open:(x,y)=>bool` says which parts of the edge are left open, and the rest gets a permanent wall; `inner` adds walls inside the map. Curt's rule: not every edge is lethal, and no pits in the middle. `rare` maps are kept out of the lobby. Textures are drawn in `getTex(id)`, and lobby map buttons live in `#segP`. The camera auto-fits each map (`fitCam`).
 - **Client prediction.** A joined player predicts their own **walking** locally (`32-main.js`, the `disp` block) and is corrected toward the host. **Dashes are not predicted**: they start when the host says so. Dash prediction was tried in build 70 and removed, because it fired dashes the host never made and cut dashes short on the joined player's screen. Don't bring it back without testing on real connections (including the relay) through knock-outs, respawns and round changes.
 - **Saved data.** Settings and progress live in localStorage under `booty_*` keys, read and written through `store.get/set`. Stats live in `booty_stats`.
 - **URL test flags.**
@@ -102,7 +105,7 @@ Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) 
 
 - **Keep it TowerFall-simple:** a few intuitive rules, with lots of room for skill and counterplay. Don't stack extra rule layers.
 - **The core is Space** (hold to charge, release to dash-bump) **plus Shift** (parry).
-- Everyone starts each life with **one drink**: F chugs it, F again throws it. Extra throwables come only from mystery crates. **There's no baseline gun.**
+- In this fork Curt swapped the drink for **random undies**: F pulls out a pair, F again throws it, and another pair turns up every few seconds (`UND_T`). With a full booty, F lobs the Diaper Bomb. **There's no baseline gun.**
 - **No aim previews or landing lines.** Reading a dash is part of the skill. A dotted reach line was removed in build 65 for this reason.
 - Perks are mechanic or meme effects (Martyrdom, Uno Reverse...), never "+5% stat" bumps.
 - In-game text is short and punchy. Avoid walls of text during play.

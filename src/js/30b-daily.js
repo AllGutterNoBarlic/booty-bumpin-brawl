@@ -1,6 +1,6 @@
 // 30b-daily.js: daily challenges. Three per day, the same for everyone (picked from the date). Progress comes from finished
 // online matches (recordStats calls dailyProgress; practice vs bots doesn't count). Rewards are XP. Saved under booty_daily.
-const DAILY_POOL=[['play','Play {n} matches',[2,3]],['win','Win {n} matches',[1,2]],['rounds','Win {n} rounds',[3,5]],['kos','Knock {n} players into the punch',[6,10]],['hits','Land {n} bumps',[15,25]],['parries','Clench {n} bumps',[3,6]],['glassed','Glass {n} players with a thrown drink',[2,4]],['quakes','Drop {n} Booty Quakes',[3,6]]];
+const DAILY_POOL=[['play','Play {n} matches',[2,3]],['win','Win {n} matches',[1,2]],['rounds','Win {n} rounds',[3,5]],['kos','Knock {n} players into the punch',[6,10]],['hits','Land {n} bumps',[15,25]],['parries','Clench {n} bumps',[3,6]],['glassed','Hit {n} players with flying undies',[2,4]],['quakes','Drop {n} Booty Quakes',[3,6]]];
 const DAILY_XP=40,DAILY_BONUS=100;
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dailyList(key){let s=7;for(const ch of key)s=(s*31+ch.charCodeAt(0))>>>0;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;r();const pool=DAILY_POOL.slice(),out=[];
