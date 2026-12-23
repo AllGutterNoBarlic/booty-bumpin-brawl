@@ -4,9 +4,11 @@ A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, 
 
 ## Working on it
 
-- **It only lives on this computer.** There is no GitHub repo. The `belly-local` remote points at the local Belly checkout and pushing to it is switched off. Don't publish or push anywhere unless Curt asks for it.
-- Work on the `booty` branch. Edit only `src/`, then run `node src/build.js && node src/check.js` and copy `src/booty-bumpin-brawl.html` to `index.html`, which is what gets double-clicked to play.
-- Bump `src/buildnum.txt` and add a `CHANGELOG.md` entry for every change. No Action does it here. `.github/workflows/build.yml` is left over for the day this gets a repo.
+- **Live game:** https://allgutternobarlic.github.io/booty-bumpin-brawl/ (GitHub Pages, served from the root of `main`). The repo is `AllGutterNoBarlic/booty-bumpin-brawl`, a GitHub fork of `ZanderJensen7/belly-bumpin-brawl`.
+- **Pushing to `main` puts it live** within a couple of minutes. Do it only when Curt asks.
+- **Never send changes to the Belly repo from here.** `gh` aims pull requests from a fork at the original by default, so always pass `--repo AllGutterNoBarlic/booty-bumpin-brawl`.
+- Work on the local `booty` branch, which tracks `origin/main`. Edit only `src/`, then run `node src/build.js && node src/check.js` and copy `src/booty-bumpin-brawl.html` to `index.html`. That file is the live game, and it can also be double-clicked to play.
+- Bump `src/buildnum.txt` before building, and add a `CHANGELOG.md` entry, for every change. No Action publishes it: `.github/workflows/build.yml` only checks pull requests, unless it is started by hand.
 - **Automated tests must be silent.** The announcer uses the Windows voice, which ignores the browser's mute flag: stub `speechSynthesis` before the page loads.
 - Don't add new sound effects without someone listening to them first.
 
@@ -70,7 +72,7 @@ A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, 
 Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) and the `#segP` buttons in `page.html`. A new sound goes in `06-sfx.js` and gets played from `onEv` in `22-events-fx.js`. A new hat goes in `01-utils-data.js` (catalogue) and `25-draw-things.js` (`drawHat`).
 
 - `src/check.js` makes sure every inline script in the built file parses.
-- `og.png` (repo root) is a link preview image. No tag points at it yet, because that needs the final web address.
+- `og.png` (repo root) is the link preview image named in the `og:image` tag in `page.html`.
 - `.gitattributes` keeps Unix line endings on every machine. The build splits `page.html` on `\n`, so don't remove it.
 
 **Main pieces of the code:**
