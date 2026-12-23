@@ -4,10 +4,23 @@ let last=performance.now(),acc=0,sendAcc=0;const STEP=1/60;
 let lastL=performance.now();
 function logic(){const n_=performance.now();let dt=Math.min(.1,(n_-lastL)/1000);lastL=n_;
  gpNav(dt);if(NET.mode)sendInput(dt);
- if(NET.mode==='host'&&S){let sdt=dt;if(S.hs>0){S.hs-=dt;sdt*=.08}else if(S.slowT>0){S.slowT-=dt;sdt*=.3}acc+=sdt;let n=0;while(acc>=STEP&&n<6){simStep(STEP);acc-=STEP;n++}if(n>=6)acc=0;
+ if(NET.mode==='host'&&S){let sdt=dt;if(S.hs>0){S.hs-=dt;sdt*=.08}else if(S.slowT>0){S.slowT-=dt;sdt*=.3}acc+=sdt;let n=0;while(acc>=STEP&&n<6){markPrev();simStep(STEP);acc-=STEP;n++}if(n>=6)acc=0;
   sendAcc+=dt;if(sendAcc>=1/30){sendAcc=0;if(S.phase==='play'&&!S.hub)recFrame(unpackSnap(snapshot0()));if(NET.conns.size)broadcast();else S.evq=[]}V=S;Music.wob=Math.max(0,...S.players.map(p=>p.buzz))*.3}}
-setInterval(()=>{if(document.hidden&&NET.mode==='host')logic()},16);
-let fpsN=0,fpsT=0,FPS=60;function frame(now_){let dt=clamp((now_-last)/1000,0,.1);last=now_;gtime+=dt;fpsN++;fpsT+=dt;if(fpsT>=2){FPS=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}
+// The game runs at 60 steps a second, but screens can draw 120 or more. Draw everything a little ahead along its last step, so motion is smooth on any screen.
+// Drawing only: the real positions are put back right after.
+const movers=()=>{const L=S.players.concat(S.corks,S.kegs,S.dias);if(S.ball)L.push(S.ball);if(S.goose)L.push(S.goose);return L};
+function markPrev(){for(const o of movers()){o.qx=o.x;o.qy=o.y}S.qrot=S.rot}
+function drawAhead(draw){if(NET.mode!=='host'||!S||V!==S||S.qrot==null){draw();return}const a=clamp(acc/STEP,0,1),U=[],r0=S.rot,dr=(S.rot-S.qrot)*a;
+ for(const o of movers()){if(o.qx==null)continue;const dx=(o.x-o.qx)*a,dy=(o.y-o.qy)*a;if((!dx&&!dy)||dx*dx+dy*dy>1600)continue;U.push(o,o.x,o.y);o.x+=dx;o.y+=dy}if(Math.abs(dr)<.1)S.rot+=dr;
+ const s=S;try{draw()}finally{s.rot=r0;for(let i=0;i<U.length;i+=3){U[i].x=U[i+1];U[i].y=U[i+2]}}}
+// A hidden tab only gets one timer tick a second, which made the whole room crawl when the host looked at another window. A worker's timer keeps full speed.
+// A joined player keeps ticking too: a relay drops anyone it has not heard from for 15 seconds.
+const hidTick=()=>{if(document.hidden&&(NET.mode==='host'||NET.mode==='client'))logic()};
+try{const w=new Worker(URL.createObjectURL(new Blob(['let i=0;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),16)}'],{type:'text/javascript'})));w.onmessage=hidTick;const go=()=>w.postMessage(document.hidden?1:0);document.addEventListener('visibilitychange',go);go()}catch(e){setInterval(hidTick,16)}
+// Slow computer? Draw at a lower resolution until it keeps up. If that does not help, go back.
+let qF=[],qWas=0,qPrev=1,qStop=0;function tuneQ(fps){if(qStop)return;if(document.hidden||!V||V.att){qF=[];return}qF.push(fps);if(qF.length<3)return;const m=(qF[1]+qF[2])/2;qF=[];if(m>=50)return; // the first reading after a change is skipped
+ if(qWas&&m<qWas*1.05){QL=qPrev;qStop=1}else if(QL<=.5){qStop=1;return}else{qWas=m;qPrev=QL;QL=Math.max(.5,QL*.7)}resize()}
+let fpsN=0,fpsT=0,FPS=60;function frame(now_){let dt=clamp((now_-last)/1000,0,.1);last=now_;gtime+=dt;fpsN++;fpsT+=dt;if(fpsT>=2){FPS=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;tuneQ(FPS)}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}
  logic();
  if(NET.mode==='client'&&V){const L=Math.min(.45,(NET.rtt||.08)/2+(NET.relay?.06:.03));for(const p of V.players){const d=disp[p.id];if(!d)continue;
@@ -17,7 +30,7 @@ let fpsN=0,fpsT=0,FPS=60;function frame(now_){let dt=clamp((now_-last)/1000,0,.1
    d.x+=d.pvx*dt;d.y+=d.pvy*dt;d.age+=dt;const tx=d.tx+d.vx*(L-Math.min(d.age,L)*0),ty=d.ty+d.vy*L,cr=free?4:14;d.x+=(d.tx+d.vx*L-d.x)*Math.min(1,dt*cr);d.y+=(ty-d.y)*Math.min(1,dt*cr);if(free&&!p.pzv)for(const w of worldWalls(V)){const [q,qx,qy]=segDist(d.x,d.y,w),rr=p.r+8;if(q<rr&&q>.01){d.x=qx+(d.x-qx)/q*rr;d.y=qy+(d.y-qy)/q*rr}}p.x=d.x;p.y=d.y;continue}
   d.age+=dt;if(d.age<.15){d.tx+=d.vx*dt;d.ty+=d.vy*dt}d.x+=(d.tx-d.x)*Math.min(1,dt*16);d.y+=(d.ty-d.y)*Math.min(1,dt*16);p.x=d.x;p.y=d.y}
   for(const k of V.kegs)if(k.warn<=0){k.x+=k.vx*dt;k.y+=k.vy*dt}for(const c of V.corks)c.x+=c.vx*dt,c.y+=c.vy*dt;for(const d of V.dias||[]){d.x+=d.vx*dt;d.y+=d.vy*dt;d.t+=dt}if(V.goose){V.goose.x+=V.goose.vx*dt;V.goose.y+=V.goose.vy*dt}if(V.sit)V.sit.t+=dt;if(V.ball&&!(V.ball.hold>0)){V.ball.x+=V.ball.vx*dt;V.ball.y+=V.ball.vy*dt}if(V.phase==='play'){V.matchT+=dt;V.mutT+=dt}if(V.bomb&&V.phase==='play')V.bomb.fuse=Math.max(0,V.bomb.fuse-dt);V.pt+=dt;}
- replayTick(dt);if(attRun(dt))attSwap(()=>{updateFX(dt);render(dt)});else if(updateFX(dt),RPL.on&&RPL.v){const live=V;V=RPL.v;try{render(dt)}finally{V=live}}else render(dt);syncUI();
+ replayTick(dt);if(attRun(dt))attSwap(()=>{updateFX(dt);render(dt)});else drawAhead(()=>{updateFX(dt);if(RPL.on&&RPL.v){const live=V;V=RPL.v;try{render(dt)}finally{V=live}}else render(dt)});syncUI();
  if(IS_TOUCH&&V){const mp=V.players.find(q=>q.id===NET.myId);$('#tThrow').classList.toggle('has',!!(mp&&(mp.gun>0||mp.cake>=100)));const tb=$('#tThrow b'),tx=mp&&mp.cake>=100?'💩':'🩲';if(tb.textContent!==tx)tb.textContent=tx}
  if(curScreen==='title')drawPreview(pvc,200);if($('#ward').classList.contains('on'))drawPreview(wpc,240);
  requestAnimationFrame(frame)}

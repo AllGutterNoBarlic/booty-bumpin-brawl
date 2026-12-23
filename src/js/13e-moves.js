@@ -1,14 +1,14 @@
 // 13e-moves.js: the silly moves, host side: flinging undies, the Diaper Bomb, implants, bean burritos, and the drop-in after a fall
 // ---- UNDIES. F pulls out a random pair, F again flings it. Every pair knocks people back, and each has one trick.
 // sp = speed, hr = extra hit size, kb = knockback, wt = how often you get it. The kind travels as `u` on S.corks / S.loose and `uk` on players.
-const UND=[{n:'GRANNY PANTIES',sp:.9,hr:16,kb:1,wt:3,say:['RIGHT ON THE FACE','LIGHTS OUT','IT SMELLS LIKE BINGO']},   // cover your face: slow for a moment
- {n:'G-STRING',sp:1.5,hr:4,kb:.8,wt:2,say:['TWANG!','FLOSSED!','SNAP!']},                                            // very fast, very small
- {n:'THONGERANG',sp:1.05,hr:9,kb:.85,wt:2,say:['THONGED!','AND BACK AGAIN','WHIPPED!']},                             // comes back to you
- {n:'SKID MARKS',sp:1,hr:9,kb:.9,wt:2,say:['UNWASHED!','IS THAT CHOCOLATE','EVIDENCE!']},                            // leaves a stink
- {n:'LUCKY BOXERS',sp:.95,hr:13,kb:1,wt:2,say:['BOXED!','LUCKY SHOT','LOVE HURTS']},                                 // wobbles all over the place
- {n:"GREAT GRANDMA'S BLOOMERS",sp:.7,hr:28,kb:1.2,wt:1,say:['ENGULFED!','PARACHUTED!','VINTAGE!']},                  // slow and enormous
- {n:'LONG JOHNS',sp:.95,hr:18,kb:.8,wt:1,say:['LONG JOHNED!','STRIKE!','NEXT!']},                                    // goes through people
- {n:'CRUSTY SOCK',sp:1.15,hr:8,kb:.85,wt:2,say:['IT CRUNCHED','SOCKED!','WHY IS IT STIFF']}];                        // bounces off walls
+const UND=[{n:'GRANNY PANTIES',sp:.9,hr:16,kb:1,wt:3},   // cover your face: slow for a moment
+ {n:'G-STRING',sp:1.5,hr:4,kb:.8,wt:2},                                            // very fast, very small
+ {n:'THONGERANG',sp:1.05,hr:9,kb:.85,wt:2},                             // comes back to you
+ {n:'SKID MARKS',sp:1,hr:9,kb:.9,wt:2},                            // leaves a stink
+ {n:'LUCKY BOXERS',sp:.95,hr:13,kb:1,wt:2},                                 // wobbles all over the place
+ {n:"GREAT GRANDMA'S BLOOMERS",sp:.7,hr:28,kb:1.2,wt:1},                  // slow and enormous
+ {n:'LONG JOHNS',sp:.95,hr:18,kb:.8,wt:1},                                    // goes through people
+ {n:'CRUSTY SOCK',sp:1.15,hr:8,kb:.85,wt:2}];                        // bounces off walls
 const UND_T=6; // seconds until you find another pair
 const DIAPER=8; // extra kind, only for drawing: the diaper that ends up on somebody's head
 function rollU(p){let r=Math.random()*UND.reduce((a,u)=>a+u.wt,0),k=0;for(let i=0;i<UND.length;i++){r-=UND[i].wt;if(r<=0){k=i;break}}if(k===p.uk)k=(k+1+ri(0,UND.length-2))%UND.length;p.uk=k}
@@ -25,10 +25,10 @@ function undieStep(dt){const WL=S.corks.length?worldWalls():[];
    else if(c.u===7&&(c.bn|0)<5){c.bn=(c.bn|0)+1;if(vn<0){c.vx-=2*vn*nx;c.vy-=2*vn*ny}ev('wall',{x:qx|0,y:qy|0,s:.5})}else{dropCork(c);c.dead=1}break}
   c.px=c.x;c.py=c.y;if(c.dead)continue;
   for(const q of S.players){if(c.dead)break;if(!q.alive||q.air>0||q.inv>0||q.hand>0||(q.id===c.o&&(c.t<.25||c.u===2))||(c.hit&&c.hit.includes(q.id)))continue;if(hyp(q.x-c.x,q.y-c.y)>=q.r+U.hr)continue;
-   if(q.dash>0){const sp=hyp(q.vx,q.vy)||1,f=1250+(q.dc||0)*350;c.vx=q.vx/sp*f;c.vy=q.vy/sp*f;c.o=q.id;c.t=0;c.hit=null;c.x=q.x+q.vx/sp*(q.r+14);c.y=q.y+q.vy/sp*(q.r+14);ev('deflect',{x:c.x|0,y:c.y|0,bat:1});S.hs=.06;continue}
+   if(q.dash>0){const sp=hyp(q.vx,q.vy)||1,f=1250+(q.dc||0)*350;c.vx=q.vx/sp*f;c.vy=q.vy/sp*f;c.o=q.id;c.t=0;c.hit=null;c.x=q.x+q.vx/sp*(q.r+14);c.y=q.y+q.vy/sp*(q.r+14);ev('deflect',{x:c.x|0,y:c.y|0,bat:1});continue}
    if(q.parry>0){q.blocked=1;q.parries=(q.parries||0)+1;if(.22-q.parry<.1&&q.gun<2){takeU(q,c.u);c.dead=1;ev('catch',{id:q.id,x:c.x|0,y:c.y|0})}else{addCake(q,15);const o=P(c.o);let ax=-c.vx,ay=-c.vy;if(o&&o.alive){ax=o.x-c.x;ay=o.y-c.y}const l=hyp(ax,ay)||1,sp2=Math.max(750,hyp(c.vx,c.vy))*1.1;c.vx=ax/l*sp2;c.vy=ay/l*sp2;c.o=q.id;c.t=0;c.hit=null;ev('deflect',{x:c.x|0,y:c.y|0})}continue}
    const sp=hyp(c.vx,c.vy)||1,nx=c.vx/sp,ny=c.vy/sp,k=1330*U.kb*absorb(q)*slosh(q);
-   q.vx=nx*k+q.vx*.2;q.vy=ny*k+q.vy*.2;q.stun=.6;q.rhit=1;q.taken=(q.taken||0)+1;S.hs=Math.max(S.hs||0,.1);{const th=P(c.o);if(th){th.glassed=(th.glassed||0)+1;addCake(th,14)}}addCake(q,8);dropGold(q);q.dm=0;q.dash=0;q.charging=0;q.charge=0;q.aiming=0;q.hitBy=c.o;q.hitT=S.t;q.hitST=S.t;q.hitC=1;q.hitB=0;q.uf=c.u===0?2.4:1.7;q.ufk=c.u|0;
+   q.vx=nx*k+q.vx*.2;q.vy=ny*k+q.vy*.2;q.stun=.6;q.rhit=1;q.taken=(q.taken||0)+1;{const th=P(c.o);if(th){th.glassed=(th.glassed||0)+1;addCake(th,14)}}addCake(q,8);dropGold(q);q.dm=0;q.dash=0;q.charging=0;q.charge=0;q.aiming=0;q.hitBy=c.o;q.hitT=S.t;q.hitST=S.t;q.hitC=1;q.hitB=0;q.uf=c.u===0?2.4:1.7;q.ufk=c.u|0;
    ev('bonk',{x:c.x|0,y:c.y|0,s:1.1,id:q.id,cork:1,u:c.u|0});if(c.u===3)stinkAt(c.x,c.y,3,0,c.o);if(c.u===6){(c.hit=c.hit||[]).push(q.id)}else c.dead=1}
   if(!c.dead)for(const b of S.bumpers)if(hyp(b.x-c.x,b.y-c.y)<b.r+8){const nx=c.x-b.x,ny=c.y-b.y,l=hyp(nx,ny)||1,d=(c.vx*nx+c.vy*ny)/l;c.vx-=2*d*nx/l;c.vy-=2*d*ny/l;ev('boing',{x:b.x|0,y:b.y|0,i:S.bumpers.indexOf(b)})}
   if(!c.dead&&c.t>=undLife(c)){c.dead=1;dropCork(c);if(c.u===3&&onArena(c.x,c.y))stinkAt(c.x,c.y,2,0,c.o)}}
@@ -43,7 +43,7 @@ function diaSplat(D){const own=P(D.o),on=onArena(D.x,D.y);let n=0;for(const q of
   const f=((1-d/DIA_R)*560+330)*absorb(q)*slosh(q)*(S.boss===q.id?.62:1);q.vx=dx/d*f;q.vy=dy/d*f;q.stun=.6;q.dash=0;q.charging=0;q.charge=0;q.full=0;q.aiming=0;q.dm=0;q.hitBy=D.o;q.hitT=q.hitST=S.t;q.hitC=0;q.hitB=1;q.rhit=1;q.taken=(q.taken||0)+1;if(own)own.hits=(own.hits||0)+1;if(d<90){q.uf=2.8;q.ufk=DIAPER}addCake(q,8);dropGold(q);n++}
  if(S.ball&&!(S.ball.hold>0)){const b=S.ball,dx=b.x-D.x,dy=b.y-D.y,d=hyp(dx,dy)||1;if(d<DIA_R){b.vx+=dx/d*950;b.vy+=dy/d*950;b.last=D.o}}
  for(const r of S.rails)if(r.hp>0&&segDist(D.x,D.y,r)[0]<90)dmgRail(r,2);
- if(on)stinkAt(D.x,D.y,7,-1.2,D.o);S.hs=Math.max(S.hs||0,.09);ev('splat',{x:D.x|0,y:D.y|0,n,id:D.o,on:on?1:0})}
+ if(on)stinkAt(D.x,D.y,7,-1.2,D.o);hitStop(.04);ev('splat',{x:D.x|0,y:D.y|0,n,id:D.o,on:on?1:0})}
 // ---- IMPLANTS (crate). Two enormous balloons in a bikini top. Walk into people to knock them flying, and hits on you land softer.
 const IMP_T=11,BEAN_T=6;
 function chestStep(dt){for(const p of S.players){if(p.uf>0)p.uf=Math.max(0,p.uf-dt);if(p.alive&&!(p.gun>0)&&!p.pz){p.unT=(p.unT==null?UND_T:p.unT)-dt;if(p.unT<=0){p.unT=null;rollU(p);p.gun=1}}else p.unT=null;if(p.uf>1.2&&p.ufk===0&&p.alive)p.wob=Math.max(p.wob||0,.1);if(!p.alive)continue;
@@ -57,7 +57,7 @@ function chestStep(dt){for(const p of S.players){if(p.uf>0)p.uf=Math.max(0,p.uf-
 const DROP_T=3.4,DROP_INV=2.2;
 function dropReset(p){p.drop=0;p.wx=null;p.uf=0;p.imp=0;p.beans=0;p.dia=0;p.dhold=0;p.dtg=null}
 function startDrop(p){placeRandom(p);p.fall=0;if(S.hub){landDrop(p);return}p.drop=DROP_T;p.dpd=1;p.dtg=null;p.vx=p.vy=0;p.stun=0;p.dash=0;p.emoteT=0;ev('hover',{id:p.id})}
-function dropOK(x,y){const l=toLocal(x,y,S);return clearAt(x,y,22,S)&&!nearInner(x,y,36)&&!inDent(l[0],l[1],S)&&!doomed(x,y)&&!S.bumpers.some(b=>hyp(x-b.x,y-b.y)<b.r+30)}
+function dropOK(x,y){return clearAt(x,y,22,S)&&!nearInner(x,y,36)&&!doomed(x,y)&&!S.bumpers.some(b=>hyp(x-b.x,y-b.y)<b.r+30)}
 function nearSafe(x,y){const m=MAPS[S.map]||MAPS.round;let b=null,bd=1e9;for(let i=0;i<320;i++){const w=toWorld(rnd(-m.ext,m.ext),rnd(-m.ext,m.ext),S),d=hyp(w[0]-x,w[1]-y);if(d<bd&&dropOK(w[0],w[1])){bd=d;b=w}}return b}
 function dropStep(p,dt,act){p.drop-=dt;const i=p.inp||{};let ix=i.x||0,iy=i.y||0,want=!!((i.d||i.p)&&!p.dpd);p.dpd=i.d||i.p;
  if(p.bot){if(!p.dtg){const q=safePoints(1,60,alive().map(q=>[q.x,q.y]),160,hazards(26),0,1)[0];p.dtg=[q[0],q[1],rnd(.6,1.7)]}const dx=p.dtg[0]-p.x,dy=p.dtg[1]-p.y,d=hyp(dx,dy);p.dtg[2]-=dt;ix=dx/70;iy=dy/70;want=p.dtg[2]<=0&&d<26}

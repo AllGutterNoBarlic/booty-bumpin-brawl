@@ -2,7 +2,7 @@
 // ============================================================ HOST SIMULATION
 let S=null; // authoritative state (host only)
 function newState(code){return {code,phase:'lobby',pt:0,rt:0,t:0,round:0,mut:[],arenaR:BASE_R,rot:0,rotV:0,tiltA:0,gx:0,gy:0,sudden:false,
- players:[],kegs:[],bumpers:[],bomb:null,bombNext:0,kegT:0,evq:[],outOrder:[],card:null,over:null,rails:[],railT:0,settings:{target:5,drinks:1,mode:'stock',map:'random',guns:1,lives:3,pub:0,bots:1,ghosts:0},endT:0,slowT:0,hs:0,lastMut:[],map:'round',zone:null,matchT:0,nextMutT:30,mutT:0,items:[],corks:[],loose:[],itemT:4,nuts:[],dents:[],dias:[],gone:null,sliceT:8,gas:[],after:[],ball:null,gc:null,boss:null,goals:[0,0]}}
+ players:[],kegs:[],bumpers:[],bomb:null,bombNext:0,kegT:0,evq:[],outOrder:[],card:null,over:null,rails:[],railT:0,settings:{target:5,drinks:1,mode:'stock',map:'random',guns:1,lives:3,pub:0,bots:1,ghosts:0},endT:0,slowT:0,hs:0,lastMut:[],map:'round',zone:null,matchT:0,nextMutT:30,mutT:0,items:[],corks:[],loose:[],itemT:4,nuts:[],dias:[],gone:null,sliceT:8,gas:[],after:[],ball:null,gc:null,boss:null,goals:[0,0]}}
 function newPlayer(id,name,color,hat,bot){return {id,gun:1,name:String(name||'???').slice(0,24),color,hat,bot:!!bot,x:CX,y:CY,vx:0,vy:0,face:Math.PI/2,r:26,alive:true,fall:0,
  charge:0,charging:0,full:0,dash:0,dpow:0,stun:0,buzz:0,score:0,emote:-1,emoteT:0,hitBy:null,hitT:-9,inp:{x:0,y:0,d:0},hicT:rnd(2,5),teeter:0,
  kos:0,falls:0,selfs:0,hics:0,wins:0,ph:Math.random()*TAU,respawn:0,emCd:0,inv:0,team:0,gun:0,cake:0,air:0,uk:ri(0,7),uf:0,ufk:0,dia:0,imp:0,beans:0,drop:0,bt:0,pd:0,sx:CX,sy:CY}}
@@ -38,7 +38,7 @@ function nextRound(){S.round++;S.mapS=mapScale(S.players.length);S.arenaR=BASE_R
 function alive(){return S.players.filter(p=>p.alive)}
 function doDash(p,c){const l=hyp(p.inp.x,p.inp.y);let dx,dy;if(p.inp.m&&typeof p.inp.a==='number'){dx=Math.cos(p.inp.a);dy=Math.sin(p.inp.a);if(S.mut.includes('reverse')){dx=-dx;dy=-dy}}else if(l>.2){dx=p.inp.x/l;dy=p.inp.y/l;if(S.mut.includes('reverse')){dx=-dx;dy=-dy}}else{dx=Math.cos(p.face);dy=Math.sin(p.face)}
  if(S.mut.includes('balloon')&&S.phase==='play')p.cake=Math.max(0,(p.cake||0)-25-25*c);p.dq=(p.dq==null?2:p.dq)-1;p.dqT=0;const sp=470+720*c;p.vx=dx*sp;p.vy=dy*sp;p.dash=.2+.25*c;p.dpow=.45+c;p.dc=c;p.face=Math.atan2(dy,dx);ev('dash',{id:p.id,c:Math.round(c*100)/100,x:p.x|0,y:p.y|0})}
-function knockOut(p,cause){if(p.pz){p.pz.d++;ev('pzfall',{id:p.id,x:p.x|0,y:p.y|0});pzPut(p);return}if(S.phase==='play'&&p.pk&&p.pk.wind&&(p.windUsed|0)<p.pk.wind){p.windUsed=(p.windUsed|0)+1;placeRandom(p);p.vx=p.vy=0;p.stun=0;p.dash=0;p.inv=1.3;p.hitBy=null;ev('meme',{t:'👼 SECOND WIND',x:p.x|0,y:p.y|0,v:1});return}
+function knockOut(p,cause){if(p.pz){p.pz.d++;ev('pzfall',{id:p.id,x:p.x|0,y:p.y|0});pzPut(p);return}if(S.phase==='play'&&p.pk&&p.pk.wind&&(p.windUsed|0)<p.pk.wind){p.windUsed=(p.windUsed|0)+1;placeRandom(p);p.vx=p.vy=0;p.stun=0;p.dash=0;p.inv=1.3;p.hitBy=null;ev('meme',{t:'👼',x:p.x|0,y:p.y|0});return}
  if(S.phase==='play'&&!S.hydro&&(Math.random()<1/35||/[?&]hand/.test(location.search))){p.hand=1.15;p.vx=p.vy=0;p.dash=0;p.charging=0;p.charge=0;p.full=0;p.aiming=0;p.stun=0;p.parry=0;p.inv=2.4;p.hitBy=null;ev('hand',{id:p.id,x:p.x|0,y:p.y|0});ev('say',{text:pick(['Wait. What is that.','A hand?! From the punch?!','The punch gods have spoken.']),force:1});return}
  if(S.hydro&&S.phase==='play'){p.alive=false;p.fall=1;p.charging=0;p.charge=0;dropReset(p);p.respawn=1.1;const k=(p.hitBy&&S.t-p.hitT<3.5&&p.hitBy!==p.id)?P(p.hitBy):null;if(k){k.spl=(k.spl|0)+1;ev('meme',{t:'💦 '+k.spl+'/3',x:k.x|0,y:k.y|0});if(k.spl>=3)S.hydroWin=k.id}ev('splash',{x:p.x|0,y:p.y|0,id:p.id,self:k?0:1});return}
  p.alive=false;p.fall=1;p.charging=0;p.charge=0;p.air=0;dropReset(p);p.cake=Math.min(99,(p.cake||0)*.6);p.gun=0;p.armor=0;p.courage=0;p.gulp=0;
@@ -50,10 +50,10 @@ function knockOut(p,cause){if(p.pz){p.pz.d++;ev('pzfall',{id:p.id,x:p.x|0,y:p.y|
    if(S.t-(killer.lkT||-9)<4){killer.streak=(killer.streak||1)+1;ev('meme',{t:['','','DOUBLE KO!','TRIPLE KO!','RAMPAGE!','UNSTOPPABLE'][Math.min(5,killer.streak)],x:killer.x|0,y:killer.y|0,v:1,kid:killer.id})}else killer.streak=1;killer.lkT=S.t;
    if(p.lastKB===killer.id&&killer.lastKB!==undefined){}if(killer.lastKB===p.id){ev('meme',{t:'REVENGE!',x:killer.x|0,y:killer.y|0,v:1});killer.lastKB=null}p.lastKB=killer.id;
    if(p.score>0&&p.score===Math.max(...S.players.map(q=>q.score))&&p.score>killer.score)ev('meme',{t:'SHUTDOWN',x:mx,y:my})}
-  else{if((p.selfs||0)>=2)ev('meme',{t:'GRAVITY '+(p.selfs+1)+', '+p.name.toUpperCase()+' 0',x:mx,y:my})}}
- if(S.phase==='play'&&p.pk&&p.pk.martyr){const bx=p.sx||p.x,by=p.sy||p.y;ev('boom',{x:bx|0,y:by|0});ev('meme',{t:'💣 MARTYRDOM',x:bx|0,y:by|0,v:1});for(const q of alive()){if(q===p||q.inv>0)continue;const dx=q.x-bx,dy=q.y-by,d=hyp(dx,dy);if(d<230){const f=((1-d/230)*900+260)*slosh(q)*(p.pk.martyr>1?1.25:1);q.vx+=dx/(d||1)*f;q.vy+=dy/(d||1)*f;q.stun=.7;q.hitBy=p.id;q.hitT=S.t}}}
- if(S.phase==='play'&&killer&&p.pk&&p.pk.spite&&killer.alive){killer.stun=Math.max(killer.stun,1.1*p.pk.spite);killer.charging=0;killer.charge=0;ev('burp',{id:killer.id,x:killer.x|0,y:killer.y|0});ev('meme',{t:'😤 SPITE',x:killer.x|0,y:killer.y|0})}
- {const l=toLocal(p.x,p.y,S),dn=S.dents.find(d=>d[2]>=DENT_T&&hyp(l[0]-d[0],l[1]-d[1])<64);if(dn&&S.phase==='play')ev('holed',{id:p.id,by:dn[4],x:p.x|0,y:p.y|0})}bossKO(p,killer);dropGold(p);
+  }
+ if(S.phase==='play'&&p.pk&&p.pk.martyr){const bx=p.sx||p.x,by=p.sy||p.y;ev('boom',{x:bx|0,y:by|0});ev('meme',{t:'💣',x:bx|0,y:by|0});for(const q of alive()){if(q===p||q.inv>0)continue;const dx=q.x-bx,dy=q.y-by,d=hyp(dx,dy);if(d<230){const f=((1-d/230)*900+260)*slosh(q)*(p.pk.martyr>1?1.25:1);q.vx+=dx/(d||1)*f;q.vy+=dy/(d||1)*f;q.stun=.7;q.hitBy=p.id;q.hitT=S.t}}}
+ if(S.phase==='play'&&killer&&p.pk&&p.pk.spite&&killer.alive){killer.stun=Math.max(killer.stun,1.1*p.pk.spite);killer.charging=0;killer.charge=0;ev('burp',{id:killer.id,x:killer.x|0,y:killer.y|0});ev('meme',{t:'😤',x:killer.x|0,y:killer.y|0})}
+ bossKO(p,killer);dropGold(p);
  if(killer){killer.kos++;addCake(killer,25);if(happy){killer.score++;ev('pts',{id:killer.id,v:1})}if(killer.bot&&Math.random()<.6)emote(killer,ri(0,3))}else{if(cause==='fall')p.selfs++;if(happy){p.score--;ev('pts',{id:p.id,v:-1})}}
  if(cont)p.respawn=1.3;
  if(nLives(S.settings)>1&&S.phase==='play'){p.lives=Math.max(0,(p.lives||1)-1);if(p.lives>0){p.respawn=1.3;ev('lifelost',{id:p.id,n:p.lives})}else ev('lifelost',{id:p.id,n:0})}
@@ -70,13 +70,13 @@ function knockOut(p,cause){if(p.pz){p.pz.d++;ev('pzfall',{id:p.id,x:p.x|0,y:p.y|
 function crowdEv(c,v){const g=S.t-(S.crT??-99);if(g>=0&&g<(v>=2?.8:3.5))return;S.crT=S.t;ev('crowd',{c,v})}
 function crowdKO(p,killer,self){if(killer){const hit=p.hitST===p.hitT,mug=hit&&p.hitC,shut=p.score>0&&p.score===Math.max(...S.players.map(q=>q.score))&&p.score>killer.score,big=mug||(hit&&p.hitB)||shut||killer.streak>=2;const v=killer.streak>=3?3:big?2:1;if(v===1&&Math.random()<.4)return;crowdEv('cheer',v)}else if(self&&Math.random()<.6)crowdEv('ooh',1)}
 function handSlap(p){p.x=p.sx;p.y=p.sy;const o=alive().filter(q=>q!==p&&!q.hand);const tg=o.length&&Math.random()<.75?pick(o):null;let dx,dy;if(tg){dx=tg.x-p.x;dy=tg.y-p.y}else{dx=CX-p.x;dy=CY-p.y}const l=hyp(dx,dy)||1;dx/=l;dy/=l;
- const sp=tg?1350:650;p.vx=dx*sp;p.vy=dy*sp;p.face=Math.atan2(dy,dx);p.dash=tg?.55:.3;p.dpow=tg?1.6:.4;p.dc=tg?1:.2;p.inv=.8;ev('slap',{id:p.id,x:p.x|0,y:p.y|0,a:Math.round(p.face*100)/100,at:tg?1:0});ev('meme',{t:tg?'🖐️ HAND OF GOD → '+tg.name.toUpperCase():'🖐️ HAND OF GOD',x:p.x|0,y:p.y|0,v:0});ev('say',{text:tg?pick(['The hand chose violence. Sorry '+tg.name+'.','Divine intervention! Aimed at '+tg.name+'.']):pick(['Saved by the hand of God.','Back you go.']),force:1})}
+ const sp=tg?1350:650;p.vx=dx*sp;p.vy=dy*sp;p.face=Math.atan2(dy,dx);p.dash=tg?.55:.3;p.dpow=tg?1.6:.4;p.dc=tg?1:.2;p.inv=.8;ev('slap',{id:p.id,x:p.x|0,y:p.y|0,a:Math.round(p.face*100)/100,at:tg?1:0});ev('meme',{t:'🖐️',x:p.x|0,y:p.y|0,v:0});ev('say',{text:tg?pick(['The hand chose violence. Sorry '+tg.name+'.','Divine intervention! Aimed at '+tg.name+'.']):pick(['Saved by the hand of God.','Back you go.']),force:1})}
 function inPlay(){return nLives(S.settings)>1?S.players.filter(p=>p.alive||p.respawn>0||p.drop>0):alive()}
 function roundOver(){const al=inPlay();if(isTeam(S.settings.mode))return new Set(al.map(p=>p.team)).size<=1;return al.length<=1}
-const CRATE=[['gun',.2,'+2 UNDIES!'],['imp',.2,'IMPLANTS!'],['cake',.18,'FREE CAKE!'],['armor',.12,'BUNS OF STEEL!'],['beans',.12,'BEAN BURRITO!'],['courage',.09,'LIQUID COURAGE!'],['gulp',.09,'BIG GULP!']];
+const CRATE=[['gun',.2],['imp',.2],['cake',.18],['armor',.12],['beans',.12],['courage',.09],['gulp',.09]];
 function openCrate(p,it){let r=Math.random(),c=CRATE[0];for(const q of CRATE){if(r<q[1]){c=q;break}r-=q[1]}
  if(c[0]==='gun'){if(!(p.gun>0))rollU(p);p.gun=2;p.aiming=0}else if(c[0]==='imp'){p.imp=IMP_T;p.imT=0}else if(c[0]==='beans')p.beans=BEAN_T;else if(c[0]==='cake')addCake(p,60);else if(c[0]==='armor')p.armor=1;else if(c[0]==='courage')p.courage=9;else{p.gulp=9;p.r=Math.max(p.r,44)}
- ev('crate',{id:p.id,x:it.x|0,y:it.y|0,c:c[0],n:c[2]})}
+ ev('crate',{id:p.id,x:it.x|0,y:it.y|0,c:c[0]})}
 function slosh(p){return .76*(p.imp>0?.6:1)*pk(p,'gut',.82)} // slosh meter disabled for now (was .6 + .15 per hit)
 function absorb(p){if(p.armor>0){p.armor=0;ev('armor',{id:p.id,x:p.x|0,y:p.y|0});return .25}return 1}
 function dropCork(c){if(S.loose.length<14&&onArena(c.x,c.y))S.loose.push({x:c.x,y:c.y,u:c.u|0})}

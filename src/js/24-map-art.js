@@ -45,13 +45,13 @@ function getTex(id){if(mapTex[id])return mapTex[id];const m=MAPS[id],E=Math.ceil
   g.fillStyle='#8a5a2e';g.fillRect(-120,-42,240,84);g.strokeStyle='rgba(40,15,0,.5)';g.lineWidth=2;for(let x=-120;x<120;x+=30){g.beginPath();g.moveTo(x,-42);g.lineTo(x,42);g.stroke()}stains(g,6,300)}
  mapTex[id]=c;return c}
 function rr2(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+// The table and its walls look the same every frame, so paint each once (map units, at screen resolution) and stamp it. A new map, a lost cake slice or a new window size repaints it.
+const STAMP={};function stamp(c,id,map,extra,paint){const z=clamp(SC,.5,2),key=map+'|'+extra+'|'+z.toFixed(3);let s=STAMP[id];if(!s||s.key!==key){const b=mapBB(map),x=b[0]-40,y=b[2]-40,w=b[1]-b[0]+80,h=b[3]-b[2]+80,cv2=s?s.cv:document.createElement('canvas');cv2.width=Math.ceil(w*z);cv2.height=Math.ceil(h*z);const g=cv2.getContext('2d');g.scale(z,z);g.translate(-x,-y);paint(g);s=STAMP[id]={key,cv:cv2,x,y,w:cv2.width/z,h:cv2.height/z}}c.drawImage(s.cv,s.x,s.y,s.w,s.h)}
 function drawArena(st,t){const m=MAPS[st.map]||MAPS.round,sc=st.arenaR/BASE_R,tex=getTex(MAPS[st.map]?st.map:'round');
  ctx.save();ctx.translate(CX+st.gx*.02,CY+st.gy*.02+18);ctx.rotate(st.rot);ctx.scale(sc,sc);arenaPath(ctx,st,m,false);ctx.fillStyle='rgba(90,10,70,.35)';ctx.fill();ctx.restore();
  ctx.save();ctx.translate(CX,CY);ctx.rotate(st.rot);ctx.scale(sc,sc);
  drawMapFrame(ctx,st,t);if(st.map==='pitch')drawGoals(ctx,t);if(st.map==='peach'){ctx.save();ctx.lineWidth=6;ctx.strokeStyle='#2d1038';ctx.fillStyle='#6b4636';rr2(ctx,-9,-216,18,62,8);ctx.stroke();ctx.fill();ctx.fillStyle='#4cc05a';ctx.beginPath();ctx.ellipse(62,-206,60,25,-.25+Math.sin(t*1.3)*.05,0,TAU);ctx.stroke();ctx.fill();ctx.restore()}
- arenaPath(ctx,st,m,true);ctx.strokeStyle='rgba(255,246,224,.85)';ctx.lineWidth=34+Math.sin(t*3)*4;ctx.lineJoin='round';ctx.stroke();
- ctx.strokeStyle=m.rim;ctx.lineWidth=18;ctx.stroke();
- ctx.save();ctx.clip('nonzero');ctx.drawImage(tex,-tex.width/2,-tex.height/2);ctx.restore();
+ stamp(ctx,'base',MAPS[st.map]?st.map:'round',goneKey(st),c=>{arenaPath(c,st,m,true);c.strokeStyle='rgba(255,246,224,.85)';c.lineWidth=36;c.lineJoin='round';c.stroke();c.strokeStyle=m.rim;c.lineWidth=18;c.stroke();c.save();c.clip('nonzero');c.drawImage(tex,-tex.width/2,-tex.height/2);c.restore()});
  drawTableDamage(ctx,st,m,t);
  if(st.map==='pong')for(const h of m.holes){const g=ctx.createRadialGradient(h.x,h.y,4,h.x,h.y,h.r);g.addColorStop(0,'#7a1648');g.addColorStop(1,'#f0588f');ctx.fillStyle=g;ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,TAU);ctx.fill();
   ctx.fillStyle='rgba(255,246,224,.55)';ctx.beginPath();ctx.arc(h.x-5,h.y-5,h.r*.4+Math.sin(t*3+h.x)*2,0,TAU);ctx.fill();ctx.strokeStyle='#d62828';ctx.lineWidth=9;ctx.beginPath();ctx.arc(h.x,h.y,h.r+3,0,TAU);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(h.x,h.y,h.r+7.5,0,TAU);ctx.stroke()}
@@ -59,6 +59,6 @@ function drawArena(st,t){const m=MAPS[st.map]||MAPS.round,sc=st.arenaR/BASE_R,te
  if(st.map==='seesaw'){const g=st.gx||0,a=clamp(Math.abs(g)/320,0,1);if(a>.02){const gr=ctx.createLinearGradient(-500,0,500,0);gr.addColorStop(0,g>0?'rgba(255,255,255,'+(.25*a)+')':'rgba(0,0,0,'+(.4*a)+')');gr.addColorStop(.5,'rgba(0,0,0,0)');gr.addColorStop(1,g>0?'rgba(0,0,0,'+(.4*a)+')':'rgba(255,255,255,'+(.25*a)+')');ctx.fillStyle=gr;ctx.fillRect(-500,-105,1000,210)}
   ctx.fillStyle='#2d1038';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.lineTo(0,-20);ctx.closePath();ctx.globalAlpha=.35;ctx.fill();ctx.globalAlpha=1}
  if(st.map==='donut'){ctx.fillStyle='rgba(90,10,50,.3)';ctx.beginPath();ctx.arc(0,6,72,0,TAU);ctx.fill();ctx.fillStyle='#e0245e';ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,r=66+Math.sin(a*5+t)*5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill()}
- drawMapTrick(ctx,st,m,t);drawWalls(ctx,st,m,t);
+ drawMapTrick(ctx,st,m,t);if(wallsUp(st))stamp(ctx,'walls',st.map,goneKey(st),c=>drawWalls(c,st,m,t));
  ctx.restore();
  if(st.gx||st.gy){ctx.save();ctx.translate(CX,CY);ctx.rotate(Math.atan2(st.gy,st.gx));ctx.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<3;i++){const x=((t*120+i*90)%270)-135;ctx.beginPath();ctx.moveTo(x+30,0);ctx.lineTo(x,-24);ctx.lineTo(x,24);ctx.fill()}ctx.restore()}}

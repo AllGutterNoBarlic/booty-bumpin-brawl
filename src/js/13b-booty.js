@@ -1,30 +1,29 @@
-// 13b-booty.js: the booty systems, host side: cake and the Booty Quake, butt-shaped holes, cake slices, gas, and the Booty Ball / Cake Heist / Big Booty Boss modes
+// 13b-booty.js: the booty systems, host side: cake and the Booty Quake, cake slices, gas, and the Booty Ball / Cake Heist / Big Booty Boss modes
 // CAKE (0..100, field `cake`): every hit you give or take adds some, and your booty grows with it. At 100, a FULL-charge bump becomes a Booty Quake:
-// leap in the direction you hold (or straight up), land butt first, shove everyone nearby, and leave a hole in the table. A clench (parry) blocks it.
-const QUAKE_AIR=.62,QUAKE_R=250,DENT_T=1.1,DENT_MAX=3,DENT_LIFE=6;
+// leap in the direction you hold (or straight up), land butt first, and shove everyone nearby. A clench (parry) blocks it.
+const QUAKE_AIR=.62,QUAKE_R=250;
 const CONT={happy:{t:150},koth:{t:210,to:20},ball:{t:180,to:5},heist:{t:210,to:25},boss:{t:180,to:20}}; // modes with respawns: time limit, and the score that wins early
 const isTeam=m=>m==='teams'||m==='ball';
 const PITCH={hw:450,hh:215,gm:95}; // Booty Ball pitch in map units: half width, half height, half goal mouth
 function baseR(p){return S.boss&&S.boss===p.id?46:S.mut.includes('big')?40:26}
 function addCake(p,n){if(!p||p.pz||S.hub||(p.cake||0)>=100)return;p.cake=Math.min(100,(p.cake||0)+n);if(p.cake>=100&&!S.mut.includes('balloon'))ev('cakefull',{id:p.id})}
-function resetExtras(){resetAbsurd();gimReset();S.dents=[];S.gone=null;S.sliceT=8;S.gas=[];S.dias=[];S.after=[];S.ball=null;S.gc=null;S.boss=null;S.goals=[0,0]}
+function resetExtras(){resetAbsurd();gimReset();S.gone=null;S.sliceT=8;S.gas=[];S.dias=[];S.after=[];S.ball=null;S.gc=null;S.boss=null;S.goals=[0,0]}
 function mapBumps(){const m=MAPS[S.map];return (m&&m.bumps||[]).map(q=>{const w=toWorld(q[0],q[1],S);return {lx:q[0],ly:q[1],x:w[0],y:w[1],r:q[2]||32}})}
+// a very short freeze on a big hit. Never more than one every half second: freezes stop the game for everybody, so they feel like lag
+function hitStop(t){const g=S.t-(S.hsAt==null?-9:S.hsAt);if(g>=0&&g<.5)return;S.hsAt=S.t;S.hs=Math.max(S.hs||0,t)}
 // ---- quake
 function startQuake(p){const l=hyp(p.inp.x,p.inp.y);let a=p.face,go=l>.2?1:0;if(p.inp.m&&typeof p.inp.a==='number'){a=p.inp.a;go=1}else if(go)a=Math.atan2(p.inp.y,p.inp.x);if(go&&S.mut.includes('reverse'))a+=Math.PI;
  p.vx=Math.cos(a)*420*go;p.vy=Math.sin(a)*420*go;p.face=a;p.air=QUAKE_AIR;p.cake=0;p.inv=0;p.dash=0;p.stun=0;ev('leap',{id:p.id,x:p.x|0,y:p.y|0})}
-function quakeLand(p){p.vx*=.1;p.vy*=.1;p.lag=.4;p.air=0;if(!onArena(p.x,p.y))return;p.quakes=(p.quakes||0)+1;quakeWave(p,1);if(p.pk&&p.pk.after)S.after.push({t:.45,id:p.id,n:p.pk.after});
- if(S.phase==='play'&&!S.ball){const l=toLocal(p.x,p.y,S);S.dents.push([Math.round(l[0]),Math.round(l[1]),0,r2(-S.rot),p.id]);if(S.dents.length>DENT_MAX)S.dents.shift()}}
+function quakeLand(p){p.vx*=.1;p.vy*=.1;p.lag=.4;p.air=0;if(!onArena(p.x,p.y))return;p.quakes=(p.quakes||0)+1;quakeWave(p,1);if(p.pk&&p.pk.after)S.after.push({t:.45,id:p.id,n:p.pk.after})}
 function quakeWave(p,k){let n=0;for(const q of S.players){if(q===p||!q.alive||q.air>0||q.hand>0||q.pz||q.inv>0)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1;if(d>QUAKE_R)continue;
   if(q.parry>0){q.blocked=1;q.parries=(q.parries||0)+1;q.pcd=0;addCake(q,25);ev('deflect',{x:q.x|0,y:q.y|0,bump:1,id:q.id});continue}
-  const f=((1-d/QUAKE_R)*700+330)*k*absorb(q)*slosh(q)*(S.boss===q.id?.62:1);q.vx=dx/d*f;q.vy=dy/d*f;q.stun=.6;q.dash=0;q.charging=0;q.charge=0;q.full=0;q.aiming=0;q.dm=0;q.hitBy=p.id;q.hitT=q.hitST=S.t;q.hitC=0;q.hitB=1;q.rhit=1;q.taken=(q.taken||0)+1;p.hits=(p.hits||0)+1;addCake(q,10);dropGold(q);n++}
+  const f=((1-d/QUAKE_R)*900+520)*k*absorb(q)*slosh(q)*(S.boss===q.id?.62:1);q.vx=dx/d*f;q.vy=dy/d*f;q.stun=.6;q.dash=0;q.charging=0;q.charge=0;q.full=0;q.aiming=0;q.dm=0;q.hitBy=p.id;q.hitT=q.hitST=S.t;q.hitC=0;q.hitB=1;q.rhit=1;q.taken=(q.taken||0)+1;p.hits=(p.hits||0)+1;addCake(q,10);dropGold(q);n++}
  if(S.ball&&!(S.ball.hold>0)){const b=S.ball,dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy)||1;if(d<QUAKE_R){b.vx+=dx/d*(1-d/QUAKE_R)*1100*k;b.vy+=dy/d*(1-d/QUAKE_R)*1100*k;b.last=p.id}}
  for(const r of S.rails)if(r.hp>0&&segDist(p.x,p.y,r)[0]<QUAKE_R*.7)dmgRail(r,2);
- S.hs=Math.max(S.hs||0,.11);ev('quake',{id:p.id,x:p.x|0,y:p.y|0,n,w:k<1?1:0});if(n>=3){ev('meme',{t:'🍑 TRIPLE CHEEKED',x:p.x|0,y:p.y|0,v:1});crowdEv('cheer',3)}}
-// a point inside an open butt-shaped hole? Map units. st is S on the host and V on a joined player
-function inDent(lx,ly,st){for(const d of st.dents||[]){if(d[2]<DENT_T)continue;const c=Math.cos(d[3])*24,s=Math.sin(d[3])*24;if(hyp(lx-d[0]-c,ly-d[1]-s)<33||hyp(lx-d[0]+c,ly-d[1]+s)<33)return true}return false}
+ hitStop(.045);ev('quake',{id:p.id,x:p.x|0,y:p.y|0,n,w:k<1?1:0});if(n>=3){crowdEv('cheer',3)}}
 function sliceAt(lx,ly,m){return Math.floor(((Math.atan2(ly,lx)+TAU)%TAU)/(TAU/m.slices))%m.slices}
 // about to disappear (cracked spot or a slice being served)? Bots steer clear of these
-function doomed(x,y){if(S.sit&&!S.sit.hit&&hyp(x-S.sit.x,y-S.sit.y)<SIT_R+24)return true;for(const d of S.dias)if(hyp(d.x+d.vx*(DIA_T-d.t)-x,d.y+d.vy*(DIA_T-d.t)-y)<DIA_R*.8)return true;const l=toLocal(x,y,S),m=MAPS[S.map];for(const d of S.dents)if(d[2]<DENT_T&&hyp(l[0]-d[0],l[1]-d[1])<60)return true;return !!(m&&m.slices&&S.gone&&S.gone[sliceAt(l[0],l[1],m)]>0&&hyp(l[0],l[1])>m.core-10)}
+function doomed(x,y){if(S.sit&&!S.sit.hit&&hyp(x-S.sit.x,y-S.sit.y)<SIT_R+24)return true;for(const d of S.dias)if(hyp(d.x+d.vx*(DIA_T-d.t)-x,d.y+d.vy*(DIA_T-d.t)-y)<DIA_R*.8)return true;const l=toLocal(x,y,S),m=MAPS[S.map];return !!(m&&m.slices&&S.gone&&S.gone[sliceAt(l[0],l[1],m)]>0&&hyp(l[0],l[1])>m.core-10)}
 // ---- dominoes: someone who was just launched knocks over whoever they fly into, and the original bumper gets the credit
 function flying(p){return p.stun>0&&S.t-p.hitT<1.3&&hyp(p.vx,p.vy)>300}
 function domino(F,T,sx,sy,vrel,x,y){if(T.inv>0){F.vx=-sx*300;F.vy=-sy*300;return}if(T.parry>0){T.blocked=1;F.vx=-sx*420;F.vy=-sy*420;ev('deflect',{x,y,bump:1,id:T.id});return}
@@ -32,8 +31,6 @@ function domino(F,T,sx,sy,vrel,x,y){if(T.inv>0){F.vx=-sx*300;F.vy=-sy*300;return
  addCake(P(by),10);ev('domino',{id:T.id,x,y,n:T.dm,by})}
 // ---- things that run every step
 function bootyStep(dt,playing){const m=MAPS[S.map]||{},cont=isCont();
- for(const d of S.dents){const t0=d[2];d[2]+=dt;if(t0<DENT_T&&d[2]>=DENT_T){const w=toWorld(d[0],d[1],S);ev('cavein',{x:w[0]|0,y:w[1]|0})}}
- if(S.dents.some(d=>d[2]>DENT_LIFE))S.dents=S.dents.filter(d=>d[2]<=DENT_LIFE); // the table heals, so holes never pile up
  for(const a of S.after){a.t-=dt;if(a.t<=0){const p=P(a.id);if(p&&p.alive&&!(p.air>0))quakeWave(p,.6);a.n--;a.t=.45}}S.after=S.after.filter(a=>a.n>0);
  for(const g of S.gas){g[2]+=dt;for(const q of S.players)if(q.alive&&g[2]>-1&&q.id!==g[4]&&!(q.air>0)&&!(q.inv>0)&&hyp(q.x-g[0],q.y-g[1])<g[3]+q.r*.4){if(!(q.wob>0)&&S.t-(q.gasT||-9)>1.6){q.gasT=S.t;ev('stink',{id:q.id})}q.wob=Math.max(q.wob||0,.3)}}
  S.gas=S.gas.filter(g=>g[2]<2.6);
@@ -52,7 +49,7 @@ function newBall(){return {x:CX,y:CY,vx:0,vy:0,r:36,a:0,hold:1.1,last:null}}
 function ballStep(dt){const b=S.ball||(S.ball=newBall()),sc=S.arenaR/BASE_R,hw=PITCH.hw*sc,hh=PITCH.hh*sc,gm=PITCH.gm*sc;if(b.hold>0){b.hold-=dt;b.vx=b.vy=0;return}
  const f=Math.exp(-(S.mut.includes('spill')?.35:.85)*dt);b.vx*=f;b.vy*=f;const sp=hyp(b.vx,b.vy);if(sp>1500){b.vx*=1500/sp;b.vy*=1500/sp}b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/b.r;
  for(const p of S.players){if(!p.alive||p.air>0||p.hand>0)continue;const dx=b.x-p.x,dy=b.y-p.y,d=hyp(dx,dy)||1,rr=b.r+p.r;if(d>=rr)continue;const nx=dx/d,ny=dy/d,vr=(p.vx-b.vx)*nx+(p.vy-b.vy)*ny;b.x=p.x+nx*rr;b.y=p.y+ny*rr;if(vr<=0)continue;
-  if(p.dash>0){const dc=p.dc||0,k=430+780*dc;b.vx=nx*k+p.vx*.25;b.vy=ny*k+p.vy*.25;p.vx*=.45;p.vy*=.45;p.dash=Math.min(p.dash,.06);p.hits=(p.hits||0)+1;addCake(p,5+8*dc);b.last=p.id;S.hs=Math.max(S.hs||0,.03+.04*dc);ev('kick',{x:(p.x+nx*p.r)|0,y:(p.y+ny*p.r)|0,s:r2(dc)})}
+  if(p.dash>0){const dc=p.dc||0,k=430+780*dc;b.vx=nx*k+p.vx*.25;b.vy=ny*k+p.vy*.25;p.vx*=.45;p.vy*=.45;p.dash=Math.min(p.dash,.06);p.hits=(p.hits||0)+1;addCake(p,5+8*dc);b.last=p.id;if(dc>.6)hitStop(.02);ev('kick',{x:(p.x+nx*p.r)|0,y:(p.y+ny*p.r)|0,s:r2(dc)})}
   else if(hyp(b.vx,b.vy)>620&&p.parry<=0&&p.stun<=0){p.vx+=b.vx*.62;p.vy+=b.vy*.62;p.stun=.35;p.charging=0;p.charge=0;p.hitBy=b.last&&b.last!==p.id?b.last:null;p.hitT=S.t;b.vx*=-.3;b.vy*=-.3;ev('bonk',{x:p.x|0,y:p.y|0,s:.7,id:p.id,ball:1})}
   else{b.vx+=nx*(vr*(p.parry>0?2.4:1.15)+30);b.vy+=ny*(vr*(p.parry>0?2.4:1.15)+30);b.last=p.id;if(vr>130)ev('bump',{x:b.x|0,y:b.y|0})}}
  for(const q of S.bumpers){const dx=b.x-q.x,dy=b.y-q.y,d=hyp(dx,dy)||1;if(d<b.r+q.r){const nx=dx/d,ny=dy/d,v=Math.max(hyp(b.vx,b.vy),520);b.x=q.x+nx*(b.r+q.r);b.y=q.y+ny*(b.r+q.r);b.vx=nx*v;b.vy=ny*v;ev('boing',{x:q.x|0,y:q.y|0,i:S.bumpers.indexOf(q)})}}

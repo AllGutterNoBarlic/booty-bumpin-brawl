@@ -18,7 +18,7 @@ function absurdStep(dt){const M=S.mut;
 function sitSlam(q){let n=0;for(const p of alive()){if(p.air>0||p.hand>0||p.inv>0)continue;const dx=p.x-q.x,dy=p.y-q.y,d=hyp(dx,dy)||1;if(d>SIT_R+p.r)continue;if(p.parry>0){p.blocked=1;p.pcd=0;p.parries=(p.parries||0)+1;addCake(p,25);ev('deflect',{x:p.x|0,y:p.y|0,bump:1,id:p.id});continue}
   const f=(520+(1-d/(SIT_R+p.r))*420)*slosh(p);p.vx=dx/d*f;p.vy=dy/d*f;p.stun=.65;p.dash=0;p.charging=0;p.charge=0;p.full=0;p.dm=0;addCake(p,12);dropGold(p);n++}
  if(S.ball&&!(S.ball.hold>0)){const b=S.ball,dx=b.x-q.x,dy=b.y-q.y,d=hyp(dx,dy)||1;if(d<SIT_R+b.r){b.vx=dx/d*950;b.vy=dy/d*950}}
- for(const r of S.rails)if(r.hp>0&&segDist(q.x,q.y,r)[0]<SIT_R)dmgRail(r,2);S.hs=Math.max(S.hs||0,.1);ev('sit',{x:q.x|0,y:q.y|0,n})}
+ for(const r of S.rails)if(r.hp>0&&segDist(q.x,q.y,r)[0]<SIT_R)dmgRail(r,2);hitStop(.045);ev('sit',{x:q.x|0,y:q.y|0,n})}
 function gooseStep(dt){let g=S.goose;if(!g){if((S.gooseT-=dt)<=0){const a=alive(),q=safePoints(1,45,a.map(p=>[p.x,p.y]),160,hazards(26))[0];g=S.goose={x:q[0],y:q[1],vx:0,vy:0,st:.9,fly:0,tg:null,rt:0};ev('goosein',{x:g.x|0,y:g.y|0})}return}
  g.st=Math.max(0,g.st-dt);g.rt-=dt;
  if(g.fly>0){g.fly-=dt;const f=Math.exp(-1.3*dt);g.vx*=f;g.vy*=f;g.x+=g.vx*dt;g.y+=g.vy*dt;if(!onArena(g.x,g.y)){ev('goosegone',{x:g.x|0,y:g.y|0});S.goose=null;S.gooseT=rnd(2.5,4)}return}

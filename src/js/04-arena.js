@@ -1,6 +1,6 @@
 // 04-arena.js: "is this spot on the table?" checks, glass railings, small helpers (esc, shade, toast)
 function floaterAt(x,y){if(!S||!S.fl)return null;for(const f of S.fl)if(!f.flip&&hyp(x-f.x,y-f.y)<f.r)return f;return null}
-function onArena(x,y,st){st=st||S;const m=MAPS[st.map]||MAPS.round;const l=toLocal(x,y,st);if(m.slices&&st.gone&&hyp(l[0],l[1])>m.core&&st.gone[sliceAt(l[0],l[1],m)]<0)return false;return m.solids.some(q=>inShape(q,l[0],l[1]))&&!m.holes.some(h=>inShape(h,l[0],l[1]))&&!(st.dents&&st.dents.length&&inDent(l[0],l[1],st))}
+function onArena(x,y,st){st=st||S;const m=MAPS[st.map]||MAPS.round;const l=toLocal(x,y,st);if(m.slices&&st.gone&&hyp(l[0],l[1])>m.core&&st.gone[sliceAt(l[0],l[1],m)]<0)return false;return m.solids.some(q=>inShape(q,l[0],l[1]))&&!m.holes.some(h=>inShape(h,l[0],l[1]))}
 function clearAt(x,y,d,st){if(!onArena(x,y,st))return false;for(let i=0;i<8;i++){const a=i/8*TAU;if(!onArena(x+Math.cos(a)*d,y+Math.sin(a)*d,st))return false}return true}
 function onLocal(m,lx,ly){return m.solids.some(q=>inShape(q,lx,ly))&&!m.holes.some(h=>inShape(h,lx,ly))}
 function boundaryPts(q,isHole,step){const P=[];step=step||64;

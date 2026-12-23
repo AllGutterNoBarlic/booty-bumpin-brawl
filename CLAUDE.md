@@ -40,7 +40,7 @@ A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, 
 | `11-couch.js` | couch play (`PADS`, `LOC`, `couchJoin`, `hostGuest`) |
 | `12-gamepad.js` | controller menu navigation (`gpNav`) and P1 input (`readInput`) |
 | `13-match.js` | host state `S`, players, spawning, rounds, knock-outs, crates, drinks, emotes |
-| `13b-booty.js` | cake meter, Booty Quake, butt-shaped holes, dominoes, cake slices, gas, and the Booty Ball / Cake Heist / Big Booty Boss modes (`CONT` holds their limits) |
+| `13b-booty.js` | cake meter, Booty Quake, `hitStop`, dominoes, cake slices, gas, and the Booty Ball / Cake Heist / Big Booty Boss modes (`CONT` holds their limits) |
 | `13c-absurd.js` | the Big Sit, Balloon Booties, Loose Goose (`ABSURD` lists the rules picked more often) |
 | `13d-walls.js` | permanent walls (`mapWalls`, `wallHit`), lives per mode (`nLives`), sudden death time, and the truck, throne and Bertha tricks (`gimStep`) |
 | `13e-moves.js` | undies (`UND`), Diaper Bomb, implants, beans, and dropping back in after a fall (`dropStep`, `landDrop`) |
@@ -56,7 +56,7 @@ A fork of Belly Bumpin' Brawl, asked for by Curt. It is its own game: own name, 
 | `22-events-fx.js` | particles, pops, rumble, and `onEv` (how every game event looks and sounds) |
 | `23-canvas-sea.js` | canvas setup, mouse, sea background and floating props |
 | `24-map-art.js` | map textures (`getTex`) and drawing the table (`drawArena`) |
-| `24b-booty-art.js` | new map textures, holes, goals, the giant peach, golden cake, moon |
+| `24b-booty-art.js` | new map textures, goals, the giant peach, golden cake, moon |
 | `24c-absurd-art.js` | the giant sitting booty, the goose, toilet rolls, butts bobbing in the punch |
 | `24d-moves-art.js` | walls, the four booty maps, undies, diaper, implants, flying toilet, soap bubble, and the "which one is me" markers |
 | `25-draw-things.js` | characters (`drawGuy`, hats, faces, backs), name tags, bombs, kegs, Deep End, floaters, bumpers |
@@ -80,7 +80,7 @@ Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) 
 
 **Main pieces of the code:**
 - **Host-authoritative networking.** One player's browser hosts and runs the simulation (`simStep`) at 60 Hz. Clients send inputs and receive snapshots about 30 times a second.
-  - `snapshot0()` builds each snapshot.
+  - `snapshot0()` builds each snapshot. `netSnap` then leaves out the parts that have not changed, and `netFull` fills them back in on the other side. Everything is sent again once a second and when somebody joins.
   - Players are packed as arrays in the field order of `PK`.
   - Events go through `ev(type, fields)` and are handled in `onEv`. **The field name `k` is reserved for the event type**, so never use `k` as a field in an event payload.
 - **`PROTO`.** Bump this number whenever you change network messages, the snapshot format or the `PK` fields. Players on mismatched builds then get told to refresh.
@@ -92,6 +92,13 @@ Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) 
   - Controller ownership lives in `PADS`, and guest state in `LOC`.
   - Gamepad menu navigation is in `gpNav`.
 - **Maps.** The `MAPS` object holds shapes (`c` circle, `r`/`s` rect) plus optional `belts`, `ice`/`grip` and `holes`. `open:(x,y)=>bool` says which parts of the edge are left open, and the rest gets a permanent wall; `inner` adds walls inside the map. Curt's rule: not every edge is lethal, and no pits in the middle. `rare` maps are kept out of the lobby. Textures are drawn in `getTex(id)`, and lobby map buttons live in `#segP`. The camera auto-fits each map (`fitCam`).
+- **Keeping it smooth.** Curt noticed the lag, so watch these:
+  - Freezing the game on a hit (`hitStop`) stops it for the whole room. Keep freezes tiny and rare.
+  - `drawAhead` smooths motion between the 60 steps a second. It only changes what is drawn, never the real positions.
+  - `stamp` paints the table and walls once. Anything that changes how they look must be part of its key.
+  - A worker timer runs the match while the host's tab is hidden, and keeps a joined player's connection alive while theirs is.
+  - Some public relays only pass about 10 updates a second. The friend reports how many arrived (`pg`, field `n`), `relayRate` sends that relay less, and the friend moves to a better one (`benchBrokers`) or reconnects after 3 silent seconds (`watch`).
+  - `tuneQ` lowers the drawing resolution on slow computers.
 - **Client prediction.** A joined player predicts their own **walking** locally (`32-main.js`, the `disp` block) and is corrected toward the host. **Dashes are not predicted**: they start when the host says so. Dash prediction was tried in build 70 and removed, because it fired dashes the host never made and cut dashes short on the joined player's screen. Don't bring it back without testing on real connections (including the relay) through knock-outs, respawns and round changes.
 - **Saved data.** Settings and progress live in localStorage under `booty_*` keys, read and written through `store.get/set`. Stats live in `booty_stats`.
 - **URL test flags.**
@@ -109,5 +116,7 @@ Common jobs: a new map touches `02-rules.js` (shape), `24-map-art.js` (texture) 
 - **No aim previews or landing lines.** Reading a dash is part of the skill. A dotted reach line was removed in build 65 for this reason.
 - Perks are mechanic or meme effects (Martyrdom, Uno Reverse...), never "+5% stat" bumps.
 - In-game text is short and punchy. Avoid walls of text during play.
+- **No pop-up words for abilities, hits, misses or falls** (Curt). Only goals, points, lives, KO streaks, map warnings and chat may show words.
+- **The Booty Quake leaves no hole** (Curt).
 - Special and hidden achievements always give a cosmetic reward.
 - The direction is a friend-group party game, both online and couch. Joining has to just work.

@@ -1,7 +1,7 @@
 // 23-canvas-sea.js: canvas setup, mouse, and the sea background with floating props
 // ============================================================ RENDER
-const cv=$('#c'),ctx=cv.getContext('2d');let DPR=1,SC=1,OX=0,OY=0;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,2);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;SC=Math.min(cv.width/W,cv.height/H);OX=(cv.width-W*SC)/2;OY=(cv.height-H*SC)/2}
+const cv=$('#c'),ctx=cv.getContext('2d',{alpha:false});let QL=1,DPR=1,SC=1,OX=0,OY=0;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2)*QL;cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;SC=Math.min(cv.width/W,cv.height/H);OX=(cv.width-W*SC)/2;OY=(cv.height-H*SC)/2}
 addEventListener('resize',resize);resize();
 const mouse={x:0,y:0,t:-1e9,l:0,r:0};
 cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now()});

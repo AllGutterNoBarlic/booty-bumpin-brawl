@@ -9,6 +9,20 @@ Newest first. Every change adds an entry. Format:
 
 Everything below build 1 is from Belly Bumpin' Brawl, before the fork.
 
+## 2026-12-23 · asked by Curt (build 3)
+- **Booty Quake no longer leaves a hole in the table.** It shoves people harder instead
+- **No more words popping up** for bumps, clenches, undies, quakes, diapers, power-ups, misses or falls. Crates show a small picture of what you got. Goals, points, lives left and KO streaks still show
+- **Less lag:**
+  - Hits used to freeze the whole game for a moment, about a sixth of every match. Now it's a tiny pause on big hits only
+  - Movement is smooth on fast screens
+  - The game keeps running at full speed when the host looks at another window
+  - Online updates are about a third smaller, and a friend on a slow connection no longer falls further and further behind
+  - Friends who can't connect directly now get the backup server that really keeps up. If it dies mid-match, they are back in a few seconds with their place kept
+  - A friend on a backup server no longer gets dropped for looking at another window
+  - The table is much cheaper to draw, and slow computers drop to a lower resolution by themselves
+- Sudden death comes a little sooner, so rounds don't drag
+- Everyone in a room needs this build
+
 ## 2026-12-23 · asked by Curt (build 2)
 - **Lives last longer.** Most maps now have permanent padded walls you bounce off, with only a few open edges. The walls come down in sudden death. Butt-shaped holes heal after a few seconds
 - **Pick your spot:** when you fall you come back on a flying toilet. Steer it anywhere, tap bump or clench to drop in, and a soap bubble keeps you safe for about 2 seconds

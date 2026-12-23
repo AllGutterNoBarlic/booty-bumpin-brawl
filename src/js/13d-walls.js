@@ -17,7 +17,7 @@ function wallHit(p){const e=(MAPS[S.map]||{}).wb||1.5,WL=worldWalls(),ox=p.wx==n
   const nx=dx/d,ny=dy/d;p.x=qx+nx*rr;p.y=qy+ny*rr;const vn=p.vx*nx+p.vy*ny;if(vn>=0)continue;p.vx-=e*vn*nx;p.vy-=e*vn*ny;const imp=-vn;if(p.dash>0&&imp>240)p.dash=Math.min(p.dash,.05);
   if(imp>190&&S.t-(p.wlT||-9)>.14){p.wlT=S.t;ev('wall',{id:p.id,x:qx|0,y:qy|0,s:r2(Math.min(1.5,imp/650))})}}p.wx=p.x;p.wy=p.y}
 // how long until sudden death, and how many lives a round gives you, by mode
-const suddenT=st=>({stock:110})[st.mode]||80;
+const suddenT=st=>({stock:90})[st.mode]||75;
 const nLives=st=>({stock:st.lives||3,classic:2,teams:2,draft:2})[st.mode]||1;
 // ---- map tricks: a warning, then the trick. S.gw = warning time left, S.ga = trick time left
 const GIM={truck:{ev:[7,10],w:1.6,a:2.3},throne:{ev:[7,10],w:1.4,a:1.9},bertha:{ev:[6,9],w:1.5,a:.5}};
